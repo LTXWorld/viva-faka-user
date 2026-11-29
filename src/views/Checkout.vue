@@ -1,9 +1,9 @@
 <template>
   <div class="min-h-screen theme-page pt-24 pb-16">
-    <div class="container mx-auto px-4">
-      <div class="mb-8">
-        <h1 class="mb-2 text-3xl font-black theme-text-primary">{{ t('checkout.title') }}</h1>
-        <p class="text-sm theme-text-secondary">{{ t('checkout.subtitle') }}</p>
+    <div class="container mx-auto max-w-6xl px-4 sm:px-6">
+      <div class="mb-7">
+        <h1 class="mb-1.5 text-2xl sm:text-3xl font-bold tracking-tight theme-text-primary">{{ t('checkout.title') }}</h1>
+        <p class="text-sm theme-text-muted">{{ t('checkout.subtitle') }}</p>
       </div>
 
       <CheckoutSteps
@@ -95,36 +95,78 @@
             :manual-field-error="manualFieldError"
           />
 
-          <div class="rounded-2xl border theme-panel p-6">
-            <h2 class="mb-4 text-lg font-bold theme-text-primary">{{ t('checkout.couponTitle') }}</h2>
-            <input
-              v-model="couponCode"
-              type="text"
-              class="w-full form-input-lg"
-              :placeholder="t('checkout.couponPlaceholder')"
-            />
+          <div class="rounded-2xl border theme-panel p-5 sm:p-6">
+            <div class="flex items-center justify-between">
+              <button
+                ref="couponInputToggle"
+                type="button"
+                :aria-expanded="showCouponInput"
+                @click="showCouponInput = !showCouponInput"
+                class="inline-flex items-center gap-2 text-sm font-medium theme-text-secondary hover:theme-text-primary transition-colors"
+              >
+                <span>{{ t('checkout.couponTitle') }}</span>
+                <span class="text-xs theme-text-muted">{{ t(showCouponInput ? 'checkout.couponCollapse' : 'checkout.couponExpand') }}</span>
+              </button>
+              <span v-if="normalizedCouponCode" class="text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                {{ normalizedCouponCode }}
+              </span>
+            </div>
+            <div v-if="showCouponInput" class="mt-4">
+              <input
+                v-model="couponCode"
+                type="text"
+                class="w-full form-input-lg"
+                :disabled="drawingCoupon || submitting"
+                :placeholder="t('checkout.couponPlaceholder')"
+              />
+            </div>
+
+            <div v-if="canShowCouponDraw || currentDrawClaim || drawingCoupon" class="mt-4">
+              <div v-if="currentDrawClaim" class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 dark:border-emerald-800/60 dark:bg-emerald-950/30">
+                <div class="flex items-center gap-2 text-sm font-semibold text-emerald-800 dark:text-emerald-200" role="status">
+                  <TicketIcon class="size-5 shrink-0" aria-hidden="true" />
+                  {{ activeDrawToken
+                    ? (confirmedDrawDiscount ? t('checkout.couponDraw.applied', { amount: confirmedDrawDiscount }) : t('checkout.couponDraw.applying'))
+                    : t('checkout.couponDraw.reserved', { amount: formatPrice(currentDrawClaim.amount, previewCurrency) }) }}
+                </div>
+                <button
+                  type="button"
+                  :disabled="drawingCoupon || submitting"
+                  class="min-h-9 rounded-lg px-2 text-sm font-medium text-emerald-800 underline-offset-4 hover:underline disabled:opacity-50 dark:text-emerald-200"
+                  @click="selectDrawnCoupon(!activeDrawToken)"
+                >
+                  {{ t(activeDrawToken ? 'checkout.couponDraw.remove' : 'checkout.couponDraw.apply') }}
+                </button>
+              </div>
+              <button
+                v-else
+                type="button"
+                :disabled="drawingCoupon || submitting || previewLoading || couponRefreshing"
+                :aria-busy="drawingCoupon"
+                class="inline-flex min-h-11 items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-4 text-sm font-semibold text-amber-900 transition-colors hover:bg-amber-100 disabled:opacity-50 dark:border-amber-800/70 dark:bg-amber-950/45 dark:text-amber-200 dark:hover:bg-amber-950/75"
+                @click="handleCouponDraw"
+              >
+                <TicketIcon class="size-5" aria-hidden="true" />
+                {{ t(drawingCoupon ? 'checkout.couponDraw.drawing' : 'checkout.couponDraw.action') }}
+              </button>
+            </div>
+            <p v-if="drawError" class="mt-3 text-xs text-amber-700 dark:text-amber-300" role="status">{{ drawError }}</p>
           </div>
 
           <div
             v-if="!userAuthStore.isAuthenticated"
-            class="space-y-4 rounded-2xl border theme-panel p-6"
+            class="space-y-4 rounded-2xl border theme-panel p-5 sm:p-6"
           >
-            <h2 class="text-lg font-bold theme-text-primary">{{ t('checkout.modeTitle') }}</h2>
-            <div class="flex flex-wrap gap-3">
-              <button
-                @click="checkoutMode = 'guest'"
-                class="theme-btn-inline-md"
-                :class="checkoutMode === 'guest'
-                  ? 'theme-btn-primary border border-transparent'
-                  : 'border theme-btn-secondary'"
-              >
-                {{ t('checkout.guestPurchase') }}
-              </button>
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5">
+                <span class="flex h-6 w-6 items-center justify-center rounded-full theme-surface-soft text-xs font-semibold theme-text-primary">1</span>
+                <h2 class="text-base font-semibold theme-text-primary">{{ t('checkout.guestPurchase') }}</h2>
+              </div>
               <router-link
                 to="/auth/login"
-                class="theme-btn-inline-md border theme-btn-secondary"
+                class="text-xs font-medium theme-link"
               >
-                {{ t('checkout.memberPurchase') }}
+                {{ t('checkout.memberPurchase') }} →
               </router-link>
             </div>
 
@@ -158,7 +200,9 @@
                   :placeholder="t('checkout.guestPasswordPlaceholder')"
                 />
                 <p class="text-xs leading-relaxed theme-text-muted">
-                  {{ t('checkout.guestPasswordHint') }}
+                  {{ t(savedGuestDrawEmail && guestEmail.trim().toLowerCase() === savedGuestDrawEmail && !guestPassword.trim()
+                    ? 'checkout.couponDraw.restoreGuest'
+                    : 'checkout.guestPasswordHint') }}
                 </p>
               </div>
             </div>
@@ -318,28 +362,68 @@
             </div>
           </div>
 
+          <div
+            class="mb-3 rounded-xl border px-3.5 py-2.5 text-xs font-medium flex items-center gap-2"
+            :class="canSubmit
+              ? 'border-emerald-200 bg-emerald-50/70 text-emerald-700 dark:border-emerald-800/60 dark:bg-emerald-950/30 dark:text-emerald-300'
+              : 'theme-surface-soft theme-text-secondary'"
+          >
+            <span
+              class="h-1.5 w-1.5 rounded-full shrink-0"
+              :class="canSubmit ? 'bg-emerald-500' : 'bg-[var(--ui-accent)]'"
+            ></span>
+            <span>{{ nextStepGuidance }}</span>
+          </div>
+
           <button
             @click="handleSubmit"
             :disabled="!canSubmit"
-            class="theme-btn-block-md theme-btn-primary font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+            class="w-full rounded-full py-3.5 px-6 text-sm font-semibold theme-btn-primary transition-all disabled:cursor-not-allowed disabled:opacity-45 flex items-center justify-center gap-2"
           >
-            {{ submitting ? t('checkout.submitting') : t('checkout.submitButton') }}
+            <span>{{ submitting ? t('checkout.submitting') : t('checkout.submitButton') }}</span>
+            <svg v-if="!submitting" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+            </svg>
           </button>
         </div>
       </div>
     </div>
+    <Teleport to="body">
+      <dialog
+        ref="couponDrawDialog"
+        aria-labelledby="coupon-draw-title"
+        aria-describedby="coupon-draw-amount coupon-draw-detail"
+        class="coupon-draw-dialog m-auto w-[calc(100%-2rem)] max-w-sm rounded-3xl border theme-border theme-panel-strong p-0 shadow-2xl"
+        @close="couponInputToggle?.focus()"
+        @click.self="couponDrawDialog?.close()"
+      >
+        <div class="px-6 py-7 text-center">
+          <div class="mx-auto mb-4 flex size-12 items-center justify-center rounded-2xl bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-200">
+            <TicketIcon class="size-7" aria-hidden="true" />
+          </div>
+          <h2 id="coupon-draw-title" class="text-lg font-semibold theme-text-primary">{{ t('checkout.couponDraw.result') }}</h2>
+          <p id="coupon-draw-amount" class="mt-2 text-3xl font-bold tracking-tight text-emerald-700 dark:text-emerald-300">{{ confirmedDrawDiscount }}</p>
+          <p id="coupon-draw-detail" class="mt-2 text-sm theme-text-muted">{{ t('checkout.couponDraw.resultHint') }}</p>
+          <button type="button" autofocus class="theme-btn-primary mt-6 min-h-11 w-full rounded-full px-4 text-sm font-semibold" @click="couponDrawDialog?.close()">
+            {{ t('checkout.couponDraw.continue') }}
+          </button>
+        </div>
+      </dialog>
+    </Teleport>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import { TicketIcon } from '@heroicons/vue/24/outline'
 import { useCartStore, type CartItem } from '../stores/cart'
 import { useBuyNowStore } from '../stores/buyNow'
 import { useAppStore } from '../stores/app'
 import { useUserAuthStore } from '../stores/userAuth'
 import { guestOrderAPI, userOrderAPI, walletAPI, type CaptchaPayload } from '../api'
+import type { CouponDrawClaim } from '../api/order'
 import { debounceAsync } from '../utils/debounce'
 import { pageAlertClass, type PageAlert } from '../utils/alerts'
 import { amountToCents, basisPointsToPercent, centsToAmount, parseInteger, rateToBasisPoints } from '../utils/money'
@@ -354,6 +438,7 @@ import EmptyState from '../components/EmptyState.vue'
 import SmartImage from '../components/SmartImage.vue'
 import CheckoutSteps from '../components/checkout/CheckoutSteps.vue'
 import { useLocalized, useProductLabels } from '../composables/useProduct'
+import { useCheckoutCouponDraw } from '../composables/useCheckoutCouponDraw'
 
 const router = useRouter()
 const route = useRoute()
@@ -375,7 +460,29 @@ const cartItems = computed<CartItem[]>(() => {
 })
 const totalItems = computed(() => cartItems.value.reduce((sum, item) => sum + item.quantity, 0))
 const couponCode = ref('')
+const showCouponInput = ref(false)
 const normalizedCouponCode = computed(() => couponCode.value.trim())
+const couponInputToggle = ref<HTMLButtonElement | null>(null)
+const couponDrawDialog = ref<HTMLDialogElement | null>(null)
+const { checkoutId, drawClaim, saveClaim, resetCheckoutId } = useCheckoutCouponDraw()
+const drawingCoupon = ref(false)
+const drawError = ref('')
+const previewDrawContext = ref('')
+const previewDrawToken = ref('')
+let drawExpiryTimer: number | undefined
+let checkoutUnmounted = false
+
+const nextStepGuidance = computed(() => {
+  if (isGuestCheckout.value) {
+    if (!guestEmail.value.trim()) return '下一步：请填写接收卡密的邮箱'
+    if (!guestEmailValid.value) return '请检查邮箱格式是否正确'
+    if (!guestPassword.value.trim()) return '下一步：请设置查单密码（用于后续查单）'
+  }
+  if (!walletOnlyPayment.value && requiresOnlineChannel.value && !selectedChannelId.value) {
+    return '下一步：请选择支付方式'
+  }
+  return '信息已就绪，点击下方按钮前往支付'
+})
 const submitting = ref(false)
 const error = ref('')
 const preview = ref<any>(null)
@@ -910,7 +1017,7 @@ const handleGuestCaptchaConfigStale = async () => {
 
 const canSubmit = computed(() => {
   if (syncingStock.value) return false
-  if (submitting.value) return false
+  if (submitting.value || drawingCoupon.value || couponRefreshing.value) return false
   if (cartItems.value.length === 0) return false
   if (!manualFormValidation.value.valid) return false
   if (cartItems.value.some((item) => itemStockExceeded(item))) return false
@@ -987,13 +1094,57 @@ const buildItemsPayload = () => cartItems.value.map(item => ({
   fulfillment_type: item.fulfillmentType || undefined,
 }))
 
+const drawBuyer = computed(() => {
+  if (userAuthStore.isAuthenticated) return `member:${userAuthStore.user?.id ?? ''}`
+  if (!isGuestCheckout.value || !guestEmailValid.value || !guestPassword.value.trim()) return ''
+  return `guest:${guestEmail.value.trim().toLowerCase()}`
+})
+const drawCart = computed(() => cartItems.value.map(item => `${item.productId}:${normalizeSkuId(item.skuId)}:${item.quantity}`).sort().join(';'))
+const couponDrawContext = computed(() => drawBuyer.value && drawCart.value ? JSON.stringify([drawBuyer.value, drawCart.value]) : '')
+const savedGuestDrawEmail = computed(() => {
+  const claim = drawClaim.value
+  if (!isGuestCheckout.value || claim?.cart !== drawCart.value || !claim.buyer.startsWith('guest:')) return ''
+  return claim.buyer.slice('guest:'.length)
+})
+const currentDrawClaim = computed(() => {
+  const claim = drawClaim.value
+  return claim?.buyer === drawBuyer.value && claim.cart === drawCart.value ? claim : null
+})
+const activeDrawToken = computed(() => currentDrawClaim.value?.selected && !normalizedCouponCode.value ? currentDrawClaim.value.token : '')
+const confirmedDrawDiscount = computed(() => {
+  if (!activeDrawToken.value || previewDrawToken.value !== activeDrawToken.value || !hasPositiveAmount(previewCoupon.value)) return ''
+  return formatPrice(previewCoupon.value, previewCurrency.value)
+})
+const canShowCouponDraw = computed(() => Boolean(
+  checkoutId.value && couponDrawContext.value && previewDrawContext.value === couponDrawContext.value && preview.value?.coupon_draw_available,
+))
+
 const buildOrderPayload = () => ({
   coupon_code: normalizedCouponCode.value || undefined,
+  coupon_draw_token: activeDrawToken.value || undefined,
+  checkout_id: checkoutId.value || undefined,
   affiliate_code: getAffiliateCode() || undefined,
   affiliate_visitor_key: getAffiliateVisitorKey() || undefined,
   items: buildItemsPayload(),
   manual_form_data: buildManualFormDataPayload(),
 })
+
+const selectDrawnCoupon = (selected: boolean) => {
+  const claim = currentDrawClaim.value
+  if (!claim) return
+  if (selected) couponCode.value = ''
+  drawError.value = ''
+  saveClaim({ ...claim, selected })
+}
+
+const expireDrawClaim = (token: string) => {
+  if (drawClaim.value?.token !== token) return
+  if (currentDrawClaim.value) drawError.value = t('checkout.couponDraw.expired')
+  couponDrawDialog.value?.close()
+  saveClaim(null)
+}
+
+const isDrawUnavailableError = (error: unknown) => (error as { statusCode?: number } | null)?.statusCode === 410
 
 const loadOrderPaymentChannels = async () => {
   if (!userAuthStore.isAuthenticated) {
@@ -1038,44 +1189,22 @@ const syncCartStockSnapshots = async () => {
 }
 
 const loadPreview = async () => {
-  if (syncingStock.value) {
-    preview.value = null
-    orderPaymentChannels.value = []
-    previewError.value = ''
-    couponRefreshing.value = false
-    return
-  }
-  if (cartItems.value.length === 0) {
-    preview.value = null
-    orderPaymentChannels.value = []
-    previewError.value = ''
-    couponRefreshing.value = false
-    return
-  }
-  if (isGuestCheckout.value && (!guestEmail.value.trim() || !guestPassword.value.trim() || !guestEmailValid.value)) {
-    preview.value = null
-    orderPaymentChannels.value = []
-    previewError.value = ''
-    couponRefreshing.value = false
-    return
-  }
-
-  if (cartItems.value.some((item) => itemStockExceeded(item))) {
-    preview.value = null
-    orderPaymentChannels.value = []
-    previewError.value = ''
-    couponRefreshing.value = false
-    return
-  }
-  if (cartItems.value.some((item) => itemMinNotMet(item))) {
-    preview.value = null
-    orderPaymentChannels.value = []
-    previewError.value = ''
-    couponRefreshing.value = false
-    return
-  }
-
   const requestId = ++previewRequestId.value
+  const drawContext = couponDrawContext.value
+  const drawToken = activeDrawToken.value
+  if (syncingStock.value || !cartItems.value.length
+    || (isGuestCheckout.value && !drawContext)
+    || cartItems.value.some((item) => itemStockExceeded(item) || itemMinNotMet(item))) {
+    preview.value = null
+    previewDrawContext.value = ''
+    previewDrawToken.value = ''
+    orderPaymentChannels.value = []
+    previewError.value = ''
+    previewLoading.value = false
+    couponRefreshing.value = false
+    return
+  }
+
   previewLoading.value = true
   previewError.value = ''
 
@@ -1095,6 +1224,8 @@ const loadPreview = async () => {
 
     if (requestId !== previewRequestId.value) return
     preview.value = response.data.data
+    previewDrawContext.value = drawContext
+    previewDrawToken.value = drawToken
     if (userAuthStore.isAuthenticated) {
       debouncedLoadOrderPaymentChannels()
     } else {
@@ -1103,7 +1234,13 @@ const loadPreview = async () => {
   } catch (err: any) {
     if (requestId !== previewRequestId.value) return
     preview.value = null
+    previewDrawContext.value = ''
+    previewDrawToken.value = ''
     orderPaymentChannels.value = []
+    if (drawToken && isDrawUnavailableError(err)) {
+      expireDrawClaim(drawToken)
+      return
+    }
     previewError.value = err.message || t('checkout.previewFailed')
   } finally {
     if (requestId === previewRequestId.value) {
@@ -1119,6 +1256,43 @@ const loadPreviewNow = async () => {
   debouncedLoadPreview.cancel()
   debouncedLoadOrderPaymentChannels.cancel()
   await loadPreview()
+}
+
+const handleCouponDraw = async () => {
+  if (drawingCoupon.value || submitting.value || !canShowCouponDraw.value || currentDrawClaim.value) return
+  const context = couponDrawContext.value
+  const buyer = drawBuyer.value
+  const cart = drawCart.value
+  const id = checkoutId.value
+  const payload = { checkout_id: id, items: buildItemsPayload(), manual_form_data: buildManualFormDataPayload() }
+  drawingCoupon.value = true
+  drawError.value = ''
+  try {
+    const response = userAuthStore.isAuthenticated
+      ? await userOrderAPI.claimCouponDraw(payload)
+      : await guestOrderAPI.claimCouponDraw({ ...payload, email: guestEmail.value.trim(), order_password: guestPassword.value })
+    if (checkoutUnmounted || context !== couponDrawContext.value || id !== checkoutId.value) return
+
+    const claim = response.data.data as CouponDrawClaim | undefined
+    if (!claim?.token || !hasPositiveAmount(claim.amount) || !(Date.parse(claim.expires_at) > Date.now())) {
+      drawError.value = t('checkout.couponDraw.failed')
+      return
+    }
+    couponCode.value = ''
+    showCouponInput.value = false
+    saveClaim({ ...claim, buyer, cart, selected: true })
+    await nextTick()
+    await loadPreviewNow()
+    if (previewDrawToken.value === claim.token && confirmedDrawDiscount.value) {
+      couponDrawDialog.value?.showModal()
+    }
+  } catch (err) {
+    if (checkoutUnmounted || context !== couponDrawContext.value || id !== checkoutId.value) return
+    drawError.value = err instanceof Error ? err.message : t('checkout.couponDraw.failed')
+    debouncedLoadPreview()
+  } finally {
+    drawingCoupon.value = false
+  }
 }
 
 const clearSourceStore = () => {
@@ -1139,10 +1313,19 @@ const handleSubmit = async () => {
   }
 
   submitting.value = true
+  const drawToken = activeDrawToken.value
   try {
     await loadPreviewNow()
+    if (drawToken && activeDrawToken.value !== drawToken) {
+      error.value = t('checkout.couponDraw.expired')
+      return
+    }
     if (previewError.value) {
       error.value = previewError.value
+      return
+    }
+    if (drawToken && !confirmedDrawDiscount.value) {
+      error.value = t('checkout.couponDraw.failed')
       return
     }
 
@@ -1175,6 +1358,7 @@ const handleSubmit = async () => {
       throw new Error(t('checkout.errors.submitFailed'))
     }
 
+    resetCheckoutId()
     clearSourceStore()
 
     // Redirect to the existing Payment page which handles all payment display
@@ -1183,6 +1367,7 @@ const handleSubmit = async () => {
       : `guest=1&order_no=${encodeURIComponent(responseData.order_no)}`
     router.push(`/pay?${query}`)
   } catch (err: any) {
+    if (drawToken && isDrawUnavailableError(err)) expireDrawClaim(drawToken)
     error.value = err.message || t('checkout.errors.submitFailed')
     if (guestCaptchaEnabled.value && captchaProvider.value === 'image') {
       guestImageCaptchaRef.value?.refresh()
@@ -1197,8 +1382,9 @@ const handleSubmit = async () => {
 }
 
 watch(
-  () => [cartItems.value, manualFormFingerprint.value, normalizedCouponCode.value, checkoutMode.value, guestEmail.value, guestPassword.value, userAuthStore.isAuthenticated],
+  () => [cartItems.value, manualFormFingerprint.value, normalizedCouponCode.value, checkoutMode.value, guestEmail.value, guestPassword.value, userAuthStore.isAuthenticated, couponDrawContext.value, activeDrawToken.value],
   () => {
+    previewRequestId.value += 1
     debouncedLoadPreview()
   },
   { deep: true }
@@ -1210,10 +1396,28 @@ watch(walletOnlyPayment, (v) => {
 
 watch(normalizedCouponCode, (value, previous) => {
   if (value === previous) return
+  const claim = currentDrawClaim.value
+  if (value && claim?.selected) saveClaim({ ...claim, selected: false })
   couponRefreshing.value = true
   error.value = ''
   previewError.value = ''
 })
+
+watch(couponDrawContext, () => {
+  drawError.value = ''
+  couponDrawDialog.value?.close()
+})
+
+watch(activeDrawToken, () => {
+  previewDrawToken.value = ''
+  couponRefreshing.value = true
+})
+
+watch(() => drawClaim.value?.token, (token) => {
+  window.clearTimeout(drawExpiryTimer)
+  if (!token || !drawClaim.value) return
+  drawExpiryTimer = window.setTimeout(() => expireDrawClaim(token), Math.max(0, Date.parse(drawClaim.value.expires_at) - Date.now()))
+}, { immediate: true })
 
 watch(
   () => [userAuthStore.isAuthenticated, requiresOnlineChannel.value, expectedOnlinePayCents.value, preview.value?.total_amount],
@@ -1248,6 +1452,7 @@ const loadWalletBalance = async () => {
 }
 
 onMounted(async () => {
+  if (!guestEmail.value && savedGuestDrawEmail.value) guestEmail.value = savedGuestDrawEmail.value
   if (!appStore.config) {
     await appStore.loadConfig()
   }
@@ -1257,6 +1462,9 @@ onMounted(async () => {
 })
 
 onUnmounted(() => {
+  checkoutUnmounted = true
+  previewRequestId.value += 1
+  window.clearTimeout(drawExpiryTimer)
   debouncedLoadPreview.cancel()
   debouncedLoadOrderPaymentChannels.cancel()
 })
@@ -1422,3 +1630,10 @@ const itemStockHint = (item: CartItem) => {
   return t('cart.stockRemaining', { count: available })
 }
 </script>
+
+<style scoped>
+.coupon-draw-dialog::backdrop {
+  background: rgb(0 0 0 / 50%);
+  backdrop-filter: blur(4px);
+}
+</style>

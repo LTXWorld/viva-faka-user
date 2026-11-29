@@ -159,7 +159,7 @@ function createClient(injectAuth: boolean) {
                 window.location.href = '/auth/login'
             }
             console.error('HTTP Error:', message)
-            return Promise.reject(new Error(message))
+            return Promise.reject(Object.assign(new Error(message), { statusCode: data?.status_code || status }))
         }
 
         // Business error check
@@ -176,8 +176,10 @@ function createClient(injectAuth: boolean) {
             if (!silentBusinessError) {
                 console.error('API Error:', errorMessage)
             }
-            const businessError = new Error(errorMessage) as Error & { silentBusinessError?: boolean }
-            businessError.silentBusinessError = silentBusinessError
+            const businessError = Object.assign(new Error(errorMessage), {
+                statusCode: data.status_code,
+                silentBusinessError,
+            })
             return Promise.reject(businessError)
         }
 

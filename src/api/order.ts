@@ -1,8 +1,15 @@
 import { userApi } from './client'
 import type { CreatePaymentPayload } from './types'
 
+export interface CouponDrawClaim {
+    token: string
+    amount: string
+    expires_at: string
+}
+
 export const userOrderAPI = {
     preview: (data: any) => userApi.post('/orders/preview', data),
+    claimCouponDraw: (data: any) => userApi.post('/orders/coupon-draw/claim', data),
     getPaymentChannels: (data: any) => userApi.post('/order/payment-channels', data),
     create: (data: any) => userApi.post('/orders', data),
     createAndPay: (data: any) => userApi.post('/orders/create-and-pay', data),
@@ -14,6 +21,7 @@ export const userOrderAPI = {
 
 export const guestOrderAPI = {
     preview: (data: any) => userApi.post('/guest/orders/preview', data),
+    claimCouponDraw: (data: any) => userApi.post('/guest/orders/coupon-draw/claim', data),
     create: (data: any) => userApi.post('/guest/orders', data),
     createAndPay: (data: any) => userApi.post('/guest/orders/create-and-pay', data),
     list: (params: any) => userApi.get('/guest/orders', { params }),
