@@ -95,64 +95,6 @@
             :manual-field-error="manualFieldError"
           />
 
-          <div class="rounded-2xl border theme-panel p-5 sm:p-6">
-            <div class="flex items-center justify-between">
-              <button
-                ref="couponInputToggle"
-                type="button"
-                :aria-expanded="showCouponInput"
-                @click="showCouponInput = !showCouponInput"
-                class="inline-flex items-center gap-2 text-sm font-medium theme-text-secondary hover:theme-text-primary transition-colors"
-              >
-                <span>{{ t('checkout.couponTitle') }}</span>
-                <span class="text-xs theme-text-muted">{{ t(showCouponInput ? 'checkout.couponCollapse' : 'checkout.couponExpand') }}</span>
-              </button>
-              <span v-if="normalizedCouponCode" class="text-xs font-medium text-emerald-600 dark:text-emerald-400">
-                {{ normalizedCouponCode }}
-              </span>
-            </div>
-            <div v-if="showCouponInput" class="mt-4">
-              <input
-                v-model="couponCode"
-                type="text"
-                class="w-full form-input-lg"
-                :disabled="drawingCoupon || submitting"
-                :placeholder="t('checkout.couponPlaceholder')"
-              />
-            </div>
-
-            <div v-if="canShowCouponDraw || currentDrawClaim || drawingCoupon" class="mt-4">
-              <div v-if="currentDrawClaim" class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 dark:border-emerald-800/60 dark:bg-emerald-950/30">
-                <div class="flex items-center gap-2 text-sm font-semibold text-emerald-800 dark:text-emerald-200" role="status">
-                  <TicketIcon class="size-5 shrink-0" aria-hidden="true" />
-                  {{ activeDrawToken
-                    ? (confirmedDrawDiscount ? t('checkout.couponDraw.applied', { amount: confirmedDrawDiscount }) : t('checkout.couponDraw.applying'))
-                    : t('checkout.couponDraw.reserved', { amount: formatPrice(currentDrawClaim.amount, previewCurrency) }) }}
-                </div>
-                <button
-                  type="button"
-                  :disabled="drawingCoupon || submitting"
-                  class="min-h-9 rounded-lg px-2 text-sm font-medium text-emerald-800 underline-offset-4 hover:underline disabled:opacity-50 dark:text-emerald-200"
-                  @click="selectDrawnCoupon(!activeDrawToken)"
-                >
-                  {{ t(activeDrawToken ? 'checkout.couponDraw.remove' : 'checkout.couponDraw.apply') }}
-                </button>
-              </div>
-              <button
-                v-else
-                type="button"
-                :disabled="drawingCoupon || submitting || previewLoading || couponRefreshing"
-                :aria-busy="drawingCoupon"
-                class="inline-flex min-h-11 items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-4 text-sm font-semibold text-amber-900 transition-colors hover:bg-amber-100 disabled:opacity-50 dark:border-amber-800/70 dark:bg-amber-950/45 dark:text-amber-200 dark:hover:bg-amber-950/75"
-                @click="handleCouponDraw"
-              >
-                <TicketIcon class="size-5" aria-hidden="true" />
-                {{ t(drawingCoupon ? 'checkout.couponDraw.drawing' : 'checkout.couponDraw.action') }}
-              </button>
-            </div>
-            <p v-if="drawError" class="mt-3 text-xs text-amber-700 dark:text-amber-300" role="status">{{ drawError }}</p>
-          </div>
-
           <div
             v-if="!userAuthStore.isAuthenticated"
             class="space-y-4 rounded-2xl border theme-panel p-5 sm:p-6"
@@ -234,6 +176,64 @@
             <p v-if="checkoutMode === 'guest' && guestEmail && !guestEmailValid" class="text-xs text-red-500">
               {{ t('error.email_invalid') }}
             </p>
+          </div>
+
+          <div class="rounded-2xl border theme-panel p-5 sm:p-6">
+            <div class="flex items-center justify-between">
+              <button
+                ref="couponInputToggle"
+                type="button"
+                :aria-expanded="showCouponInput"
+                @click="showCouponInput = !showCouponInput"
+                class="inline-flex items-center gap-2 text-sm font-medium theme-text-secondary hover:theme-text-primary transition-colors"
+              >
+                <span>{{ t('checkout.couponTitle') }}</span>
+                <span class="text-xs theme-text-muted">{{ t(showCouponInput ? 'checkout.couponCollapse' : 'checkout.couponExpand') }}</span>
+              </button>
+              <span v-if="normalizedCouponCode" class="text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                {{ normalizedCouponCode }}
+              </span>
+            </div>
+            <div v-if="showCouponInput" class="mt-4">
+              <input
+                v-model="couponCode"
+                type="text"
+                class="w-full form-input-lg"
+                :disabled="drawingCoupon || submitting"
+                :placeholder="t('checkout.couponPlaceholder')"
+              />
+            </div>
+
+            <div v-if="canShowCouponDraw || currentDrawClaim || drawingCoupon" class="mt-4">
+              <div v-if="currentDrawClaim" class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 dark:border-emerald-800/60 dark:bg-emerald-950/30">
+                <div class="flex items-center gap-2 text-sm font-semibold text-emerald-800 dark:text-emerald-200" role="status">
+                  <TicketIcon class="size-5 shrink-0" aria-hidden="true" />
+                  {{ activeDrawToken
+                    ? (confirmedDrawDiscount ? t('checkout.couponDraw.applied', { amount: confirmedDrawDiscount }) : t('checkout.couponDraw.applying'))
+                    : t('checkout.couponDraw.reserved', { amount: formatPrice(currentDrawClaim.amount, previewCurrency) }) }}
+                </div>
+                <button
+                  type="button"
+                  :disabled="drawingCoupon || submitting"
+                  class="min-h-9 rounded-lg px-2 text-sm font-medium text-emerald-800 underline-offset-4 hover:underline disabled:opacity-50 dark:text-emerald-200"
+                  @click="selectDrawnCoupon(!activeDrawToken)"
+                >
+                  {{ t(activeDrawToken ? 'checkout.couponDraw.remove' : 'checkout.couponDraw.apply') }}
+                </button>
+              </div>
+              <button
+                v-else
+                type="button"
+                :disabled="drawingCoupon || submitting || previewLoading || couponRefreshing"
+                :aria-busy="drawingCoupon"
+                class="inline-flex min-h-11 items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-4 text-sm font-semibold text-amber-900 transition-colors hover:bg-amber-100 disabled:opacity-50 dark:border-amber-800/70 dark:bg-amber-950/45 dark:text-amber-200 dark:hover:bg-amber-950/75"
+                @click="handleCouponDraw"
+              >
+                <TicketIcon class="size-5" aria-hidden="true" />
+                {{ t(drawingCoupon ? 'checkout.couponDraw.drawing' : 'checkout.couponDraw.action') }}
+              </button>
+            </div>
+            <p v-if="drawError" class="mt-3 text-xs text-amber-700 dark:text-amber-300" role="status">{{ drawError }}</p>
           </div>
         </div>
 
@@ -360,6 +360,26 @@
             <div v-if="!requiresOnlineChannel" class="text-xs text-emerald-600 dark:text-emerald-400">
               {{ t('checkout.walletCoversAll') }}
             </div>
+          </div>
+
+          <div
+            v-if="canShowCouponDraw && !currentDrawClaim && !normalizedCouponCode"
+            class="mb-3 rounded-xl border border-amber-200 bg-amber-50/80 p-3 dark:border-amber-800/70 dark:bg-amber-950/40"
+          >
+            <div class="flex items-start gap-2 text-xs font-medium text-amber-900 dark:text-amber-200">
+              <TicketIcon class="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+              <span>{{ t('checkout.couponDraw.submitReminder') }}</span>
+            </div>
+            <button
+              type="button"
+              :disabled="drawingCoupon || submitting || previewLoading || couponRefreshing"
+              :aria-busy="drawingCoupon"
+              class="mt-2.5 inline-flex min-h-9 w-full items-center justify-center gap-1.5 rounded-full border border-amber-300 bg-amber-100/90 px-3.5 text-xs font-semibold text-amber-950 transition-colors hover:bg-amber-200/80 disabled:opacity-50 dark:border-amber-700/80 dark:bg-amber-900/60 dark:text-amber-100 dark:hover:bg-amber-900/85"
+              @click="handleCouponDraw"
+            >
+              <TicketIcon class="size-4" aria-hidden="true" />
+              {{ t(drawingCoupon ? 'checkout.couponDraw.drawing' : 'checkout.couponDraw.action') }}
+            </button>
           </div>
 
           <div
