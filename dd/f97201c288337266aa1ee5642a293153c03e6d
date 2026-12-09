@@ -1,0 +1,16 @@
+src/i18n/index.ts
+  h_b3aa7b09bfcb9f 790,1987,3143
+src/views/Checkout.vue
+  h_b3aa7b09bfcb9f 180-237,365-384
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ddf97201c288337266aa1ee5642a293153c03e6d",
+  "prompts": {},
+  "humans": {
+    "h_b3aa7b09bfcb9f": {
+      "author": "lutao <lutao@xunlei.com>"
+    }
+  }
+}
