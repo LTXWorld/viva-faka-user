@@ -74,25 +74,25 @@
                 ChatGPT Plus
               </h2>
               <p class="text-xs sm:text-sm theme-text-secondary mt-1 leading-relaxed">
-                日常全能主力：满血解锁最新旗舰推理模型、Deep Research 深度研究、Codex 编程与高级语音多模态。
+                直充到你自己的 ChatGPT 个人账号（独享非共享号），第一时间畅享 GPT 最新旗舰模型与全套前沿能力。
               </p>
             </div>
 
             <ul class="space-y-2.5 text-xs sm:text-sm theme-text-primary pt-1">
-              <li class="flex items-center gap-2.5">
+              <li class="flex items-start gap-2.5">
                 <span
-                  class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xs font-extrabold shrink-0">✓</span>
-                <span>原号无损续费直充，不丢历史对话记录</span>
+                  class="mt-0.5 w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xs font-extrabold shrink-0">✓</span>
+                <span><strong>直充自己账号 · 质保一个月</strong>：保留全部历史对话与个人记忆，享完整 30 天稳定质保</span>
               </li>
-              <li class="flex items-center gap-2.5">
+              <li class="flex items-start gap-2.5">
                 <span
-                  class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xs font-extrabold shrink-0">✓</span>
-                <span>支持自定义调高购买金额（方便按需报销开票）</span>
+                  class="mt-0.5 w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xs font-extrabold shrink-0">✓</span>
+                <span><strong>解锁 GPT 最新模型与最新能力</strong>：满血畅用最新旗舰推理模型、Codex 编程、Deep Research、联网绘图与高级语音</span>
               </li>
-              <li class="flex items-center gap-2.5">
+              <li class="flex items-start gap-2.5">
                 <span
-                  class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xs font-extrabold shrink-0">✓</span>
-                <span>下单可抽本单随机立减券 · 30 秒自助核销到账</span>
+                  class="mt-0.5 w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xs font-extrabold shrink-0">✓</span>
+                <span><strong>24 小时全自动秒发卡</strong>：付款即出卡密、30 秒自助直充到账，支持抽立减券与报销开票</span>
               </li>
             </ul>
           </div>
@@ -140,25 +140,25 @@
                 ChatGPT Pro
               </h2>
               <p class="text-xs sm:text-sm theme-text-secondary mt-1 leading-relaxed">
-                为重度科研、全天候 AI 编程与复杂工程而生：无限制满血推理算力、最高上下文窗口与 Pro 独占模型权限。
+                相比 Plus 实现用量与算力大跃升：专为重度 AI 编程、高强度科研分析与超长上下文任务打造的顶配旗舰版。
               </p>
             </div>
 
             <ul class="space-y-2.5 text-xs sm:text-sm theme-text-primary pt-1">
-              <li class="flex items-center gap-2.5">
+              <li class="flex items-start gap-2.5">
                 <span
-                  class="w-5 h-5 rounded-full bg-fuchsia-500/20 text-fuchsia-600 dark:text-fuchsia-400 flex items-center justify-center text-xs font-extrabold shrink-0">✓</span>
-                <span>¥{{ proPriceDisplay }} 网站全自助秒发卡密，24 小时无需等待</span>
+                  class="mt-0.5 w-5 h-5 rounded-full bg-fuchsia-500/20 text-fuchsia-600 dark:text-fuchsia-400 flex items-center justify-center text-xs font-extrabold shrink-0">✓</span>
+                <span><strong>远超 Plus 的海量用量与超大 Token 窗口</strong>：高频对话与 Codex 编程额度大幅倍增，超长上下文一次吃透大型代码库与长文档，告别限额焦虑</span>
               </li>
-              <li class="flex items-center gap-2.5">
+              <li class="flex items-start gap-2.5">
                 <span
-                  class="w-5 h-5 rounded-full bg-fuchsia-500/20 text-fuchsia-600 dark:text-fuchsia-400 flex items-center justify-center text-xs font-extrabold shrink-0">✓</span>
-                <span>原号无损续费直充，保留全部历史对话与项目记忆</span>
+                  class="mt-0.5 w-5 h-5 rounded-full bg-fuchsia-500/20 text-fuchsia-600 dark:text-fuchsia-400 flex items-center justify-center text-xs font-extrabold shrink-0">✓</span>
+                <span><strong>独占 Pro 满血深度推理与新功能优先权</strong>：解锁最高档 Pro 专属深度思考算力及 OpenAI 前沿新能力最高优先级体验</span>
               </li>
-              <li class="flex items-center gap-2.5">
+              <li class="flex items-start gap-2.5">
                 <span
-                  class="w-5 h-5 rounded-full bg-fuchsia-500/20 text-fuchsia-600 dark:text-fuchsia-400 flex items-center justify-center text-xs font-extrabold shrink-0">✓</span>
-                <span>支持企业/团队报销开票 · 稳定正规渠道质保</span>
+                  class="mt-0.5 w-5 h-5 rounded-full bg-fuchsia-500/20 text-fuchsia-600 dark:text-fuchsia-400 flex items-center justify-center text-xs font-extrabold shrink-0">✓</span>
+                <span><strong>直充自己账号 · 质保一个月</strong>：原号独享无损直充，享完整 30 天稳定质保、24 小时自动秒发卡与报销开票</span>
               </li>
             </ul>
           </div>

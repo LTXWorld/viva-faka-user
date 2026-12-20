@@ -61,7 +61,41 @@
             <div class="text-3xl font-extrabold tabular-nums" :class="accentTextClass">
               {{ displayUnitPriceText }}
             </div>
-            <div class="text-xs theme-text-muted">自动发卡 · 购后可开发票</div>
+            <div class="text-xs theme-text-muted">直充自己账号 · 质保一个月 · 自动秒发</div>
+          </div>
+        </div>
+
+        <!-- Core Plan Highlights Banner on Product Page -->
+        <div
+          v-if="isPro"
+          class="p-4 rounded-2xl border border-fuchsia-500/35 bg-fuchsia-500/5 grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+          <div class="flex items-start gap-2">
+            <span class="text-fuchsia-500 font-extrabold">✓</span>
+            <span><strong>海量用量 & 超大 Token</strong>：相比 Plus 调用额度倍增、超长上下文不断流</span>
+          </div>
+          <div class="flex items-start gap-2">
+            <span class="text-fuchsia-500 font-extrabold">✓</span>
+            <span><strong>独占 Pro 满血算力</strong>：解锁最高档深度推理模式与新能力优先体验</span>
+          </div>
+          <div class="flex items-start gap-2">
+            <span class="text-fuchsia-500 font-extrabold">✓</span>
+            <span><strong>直充自己账号 · 质保一个月</strong>：原号独享不丢记录，30 天稳定售后</span>
+          </div>
+        </div>
+        <div
+          v-else
+          class="p-4 rounded-2xl border border-emerald-500/35 bg-emerald-500/5 grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+          <div class="flex items-start gap-2">
+            <span class="text-emerald-500 font-extrabold">✓</span>
+            <span><strong>直充自己账号</strong>：原号独享无损充值，完整保留历史对话与记忆</span>
+          </div>
+          <div class="flex items-start gap-2">
+            <span class="text-emerald-500 font-extrabold">✓</span>
+            <span><strong>GPT 最新模型与能力</strong>：畅享最新旗舰推理、Codex 编程、联网与高级语音</span>
+          </div>
+          <div class="flex items-start gap-2">
+            <span class="text-emerald-500 font-extrabold">✓</span>
+            <span><strong>质保一个月</strong>：完整 30 天订阅质保，24 小时自动发卡秒核销</span>
           </div>
         </div>
 
