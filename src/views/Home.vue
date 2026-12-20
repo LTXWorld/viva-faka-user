@@ -153,11 +153,7 @@
               <li class="flex items-center gap-2.5">
                 <span
                   class="w-5 h-5 rounded-full bg-fuchsia-500/20 text-fuchsia-600 dark:text-fuchsia-400 flex items-center justify-center text-xs font-extrabold shrink-0">✓</span>
-                <span>
-                  或选微信私转特惠
-                  <strong class="text-fuchsia-600 dark:text-fuchsia-400">¥{{ proWechatPriceDisplay }}（立减 {{ proWechatDiscount }} 元）</strong>
-                  人工发卡
-                </span>
+                <span>原号无损续费直充，保留全部历史对话与项目记忆</span>
               </li>
               <li class="flex items-center gap-2.5">
                 <span
@@ -173,8 +169,8 @@
                 class="text-3xl sm:text-4xl font-extrabold bg-gradient-to-r from-violet-600 via-fuchsia-500 to-orange-500 bg-clip-text text-transparent tabular-nums">
                 ¥{{ proPriceDisplay }}
               </span>
-              <span class="text-xs text-fuchsia-600 dark:text-fuchsia-400 font-bold">
-                （微信转 ¥{{ proWechatPriceDisplay }}）
+              <span class="text-xs theme-text-muted font-semibold">
+                / 月卡密
               </span>
             </div>
             <div
@@ -205,8 +201,7 @@
             </button>
           </div>
           <p class="text-xs sm:text-sm theme-text-secondary leading-relaxed">
-            当前自助卡密正在补仓，请直接添加站长微信转账
-            <strong class="text-fuchsia-500">¥{{ proWechatPriceDisplay }}（已享立减 10 元优惠）</strong>，站长在线人工为您秒发卡密（支持开具发票）：
+            当前自助卡密正在补仓，如需紧急充值可添加站长微信咨询补货进度（支持开具发票）：
           </p>
           <div class="p-3.5 rounded-2xl border border-emerald-500/35 bg-emerald-500/10 flex items-center justify-between gap-3">
             <div>
@@ -245,7 +240,6 @@ import { copyText } from '../utils/clipboard'
 import {
   pickVivaCoreProducts,
   PRO_FALLBACK_PRICE,
-  PRO_WECHAT_DISCOUNT,
   resolveAvailableStock,
   VIVA_WECHAT_ID,
 } from '../utils/vivaCatalog'
@@ -264,7 +258,6 @@ const products = ref<any[]>([])
 const showProFallbackModal = ref(false)
 const wxCopied = ref(false)
 const wechatId = VIVA_WECHAT_ID
-const proWechatDiscount = PRO_WECHAT_DISCOUNT
 
 const activeAnnouncement = ref<HomeAnnouncement | null>(null)
 const announcementVisible = ref(false)
@@ -290,9 +283,6 @@ const effectiveProBaseNumber = computed(() => {
 })
 
 const proPriceDisplay = computed(() => formatCleanAmount(effectiveProBaseNumber.value, PRO_FALLBACK_PRICE))
-const proWechatPriceDisplay = computed(() =>
-  formatCleanAmount(Math.max(1, effectiveProBaseNumber.value - PRO_WECHAT_DISCOUNT), PRO_FALLBACK_PRICE - PRO_WECHAT_DISCOUNT),
-)
 const proStock = computed(() => resolveAvailableStock(proProduct.value))
 
 const handleSelectPlus = () => {

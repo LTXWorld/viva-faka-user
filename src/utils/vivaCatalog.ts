@@ -1,7 +1,6 @@
 export const VIVA_WECHAT_ID = 'EDGzedzzz'
 export const VIVA_HEROSMS_URL = 'https://herosms.com'
 export const PRO_FALLBACK_PRICE = 650
-export const PRO_WECHAT_DISCOUNT = 10
 
 export function isLegacyInvoiceTempProduct(product: any): boolean {
   if (!product) return false

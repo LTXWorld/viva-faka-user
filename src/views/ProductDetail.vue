@@ -65,30 +65,7 @@
           </div>
         </div>
 
-        <!-- 2. PRO ONLY: WeChat -¥10 Private Transfer Deal Option -->
-        <div
-          v-if="isPro"
-          class="p-4 rounded-2xl border-2 border-emerald-500/50 bg-emerald-500/10 space-y-2.5">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="space-y-1 text-xs">
-              <div class="font-extrabold text-emerald-600 dark:text-emerald-400 text-sm">
-                💬 省钱选项：微信私聊转账仅需 ¥{{ proWechatPriceText }}（立减 {{ proWechatDiscount }} 元）
-              </div>
-              <p class="theme-text-secondary leading-relaxed">
-                添加站长微信 <strong class="font-mono theme-text-primary">{{ wechatId }}</strong> 先微信转账
-                <strong>¥{{ proWechatPriceText }}</strong>，站长人工发您卡密；若想 24 小时免等待秒拿卡，直接走下方在线自助支付即可。
-              </p>
-            </div>
-            <button
-              type="button"
-              @click="copyWechat"
-              class="px-4 py-2.5 rounded-xl bg-emerald-500 text-white text-xs font-extrabold shrink-0 hover:opacity-95 shadow-xs">
-              {{ wxCopied ? '微信号已复制 ✓' : `复制微信转 ¥${proWechatPriceText}` }}
-            </button>
-          </div>
-        </div>
-
-        <!-- 3. Important Product Instructions / Warranty Rules (if configured in admin) -->
+        <!-- 2. Important Product Instructions / Warranty Rules (if configured in admin) -->
         <div
           v-if="sanitizedContentHtml"
           class="p-4 rounded-2xl border border-orange-500/30 bg-orange-500/5 space-y-1.5 text-xs">
@@ -434,13 +411,10 @@ import { debounceAsync } from '../utils/debounce'
 import { amountToCents, centsToAmount } from '../utils/money'
 import { buildSkuDisplayText, normalizeSkuId } from '../utils/sku'
 import { getAffiliateCode, getAffiliateVisitorKey } from '../utils/affiliate'
-import { copyText } from '../utils/clipboard'
 import ImageCaptcha from '../components/captcha/ImageCaptcha.vue'
 import TurnstileCaptcha from '../components/captcha/TurnstileCaptcha.vue'
 import {
   isProProduct,
-  PRO_FALLBACK_PRICE,
-  PRO_WECHAT_DISCOUNT,
   resolveAvailableStock,
   VIVA_WECHAT_ID,
 } from '../utils/vivaCatalog'
@@ -494,12 +468,10 @@ const guestTurnstileToken = ref('')
 const guestImageCaptchaRef = ref<InstanceType<typeof ImageCaptcha> | null>(null)
 const guestTurnstileRef = ref<InstanceType<typeof TurnstileCaptcha> | null>(null)
 
-// Submission & Copy helpers
+// Submission helpers
 const submitting = ref(false)
 const error = ref('')
-const wxCopied = ref(false)
 const wechatId = VIVA_WECHAT_ID
-const proWechatDiscount = PRO_WECHAT_DISCOUNT
 
 const isPro = computed(() => isProProduct(product.value))
 const accentGradientClass = computed(() =>
@@ -562,16 +534,6 @@ const maxQtyLimit = computed(() => {
 const baseSkuPriceNumber = computed(() => {
   const raw = Number(currentSku.value?.price_amount ?? product.value?.price_amount ?? 0)
   return Number.isFinite(raw) && raw > 0 ? raw : 0
-})
-
-const proEffectiveBaseNumber = computed(() => {
-  if (baseSkuPriceNumber.value >= 10) return baseSkuPriceNumber.value
-  return PRO_FALLBACK_PRICE
-})
-
-const proWechatPriceText = computed(() => {
-  const target = Math.max(1, proEffectiveBaseNumber.value - PRO_WECHAT_DISCOUNT)
-  return Number.isInteger(target) ? String(target) : target.toFixed(2)
 })
 
 const wholesaleTiers = computed<Array<{ min_quantity: number; unit_price: string }>>(() => {
@@ -971,18 +933,6 @@ const handleCouponDraw = async () => {
 const changeQuantity = (delta: number) => {
   const next = quantity.value + delta
   quantity.value = Math.max(minQtyLimit.value, Math.min(maxQtyLimit.value, next))
-}
-
-const copyWechat = async () => {
-  try {
-    await copyText(wechatId)
-    wxCopied.value = true
-    setTimeout(() => {
-      wxCopied.value = false
-    }, 2000)
-  } catch {
-    // ignore
-  }
 }
 
 const handleSubmitOrder = async () => {
