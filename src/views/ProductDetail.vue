@@ -1,1127 +1,1195 @@
 <template>
-  <div
-    class="product-detail-page min-h-screen theme-page pt-24 pb-16">
-    <div class="container mx-auto px-4">
-      <!-- Loading Skeleton -->
-      <div v-if="loading" class="space-y-8">
-        <div class="h-5 w-48 rounded theme-skeleton"></div>
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-0 theme-panel border rounded-3xl overflow-hidden">
-          <div class="p-4 md:p-8 theme-surface-soft border-r theme-border">
-            <div class="h-[300px] md:h-[500px] rounded-xl theme-skeleton"></div>
-            <div class="mt-4 flex gap-3 overflow-hidden">
-              <div v-for="i in 4" :key="i" class="w-16 h-16 rounded-lg theme-skeleton shrink-0"></div>
-            </div>
-          </div>
-          <div class="p-6 md:p-12 space-y-6">
-            <div class="h-3 w-24 rounded theme-skeleton"></div>
-            <div class="h-10 w-3/4 rounded theme-skeleton"></div>
-            <div class="flex gap-2">
-              <div class="h-6 w-16 rounded-full theme-skeleton"></div>
-              <div class="h-6 w-16 rounded-full theme-skeleton"></div>
-              <div class="h-6 w-16 rounded-full theme-skeleton"></div>
-            </div>
-            <div class="h-14 w-48 rounded theme-skeleton"></div>
-            <div class="h-4 w-full rounded theme-skeleton"></div>
-            <div class="h-4 w-2/3 rounded theme-skeleton"></div>
-            <div class="flex gap-4 mt-8">
-              <div class="h-14 flex-1 rounded-xl theme-skeleton"></div>
-              <div class="h-14 flex-1 rounded-xl theme-skeleton"></div>
-            </div>
-          </div>
+  <div class="min-h-screen theme-page pt-24 pb-16 px-4 sm:px-6">
+    <div class="max-w-3xl mx-auto space-y-5">
+      <!-- Back to Home Choice -->
+      <router-link
+        to="/"
+        class="inline-flex items-center gap-1.5 text-xs font-bold theme-text-muted hover:theme-text-primary transition-colors">
+        <span>← 返回重新选择 (ChatGPT Plus / Pro)</span>
+      </router-link>
+
+      <!-- Loading State -->
+      <div v-if="loading" class="rounded-3xl border theme-border theme-panel p-6 sm:p-8 space-y-5 animate-pulse">
+        <div class="h-6 w-36 rounded-full theme-skeleton"></div>
+        <div class="h-9 w-2/3 rounded-xl theme-skeleton"></div>
+        <div class="h-24 w-full rounded-2xl theme-skeleton"></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="h-12 rounded-xl theme-skeleton"></div>
+          <div class="h-12 rounded-xl theme-skeleton"></div>
         </div>
       </div>
 
-      <!-- Product Content -->
-      <div v-else-if="product">
-        <BreadcrumbNav
-          class="mb-8"
-          :items="[
-            { label: t('nav.home'), to: '/' },
-            { label: t('nav.products'), to: '/products' },
-            { label: getLocalizedText(product.title) },
-          ]"
-        />
-
-        <!-- Main Info Card -->
-        <div
-          class="theme-panel backdrop-blur-xl border rounded-3xl overflow-hidden mb-8 shadow-2xl">
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-0">
-            <!-- Product Images (Left) -->
-            <ProductImageGallery
-              :images="images"
-              :current-image="currentImage"
-              :product-title="getLocalizedText(product.title)"
-              @update:current-image="currentImage = $event"
-            />
-
-            <!-- Product Info (Right) -->
-            <div class="p-6 md:p-8 lg:p-12 flex flex-col justify-center">
-              <div class="mb-6">
-                <div v-if="categoryName" class="mb-3 text-xs uppercase tracking-wider theme-text-muted">
-                  {{ t('productDetail.categoryLabel') }} · {{ categoryName }}
-                </div>
-
-                <div v-if="product.tags && product.tags.length > 0" class="mb-4 flex flex-wrap gap-2">
-                  <span
-                    v-for="(tag, index) in product.tags"
-                    :key="index"
-                    class="theme-badge theme-badge-neutral px-3 py-1 text-xs"
-                  >
-                    {{ tag }}
-                  </span>
-                </div>
-
-                <h1 class="mb-4 text-2xl md:text-3xl lg:text-5xl font-black leading-tight theme-text-primary">
-                  {{ getLocalizedText(product.title) }}
-                </h1>
-
-                <div class="mb-6 flex flex-wrap items-center gap-2">
-                  <span
-                    class="theme-badge"
-                    :class="product.purchase_type === 'guest'
-                      ? 'theme-badge-warning'
-                      : 'theme-badge-success'"
-                  >
-                    <svg v-if="product.purchase_type === 'guest'" class="mr-1 h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 21v-2a4 4 0 00-4-4H7a4 4 0 00-4 4v2" />
-                      <circle cx="9.5" cy="7" r="3" stroke-width="2" />
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 8l2 2-2 2" />
-                    </svg>
-                    <svg v-else class="mr-1 h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                      <rect x="3" y="11" width="18" height="10" rx="2" ry="2" stroke-width="2" />
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 11V8a5 5 0 0110 0v3" />
-                    </svg>
-                    {{ getPurchaseTypeLabel(product.purchase_type) }}
-                  </span>
-
-                  <span
-                    class="theme-badge"
-                    :class="product.fulfillment_type === 'auto'
-                      ? 'theme-badge-info'
-                      : 'theme-badge-neutral'"
-                  >
-                    <svg v-if="product.fulfillment_type === 'auto'" class="mr-1 h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 2L3 14h7l-1 8 10-12h-7l1-8z" />
-                    </svg>
-                    <svg v-else class="mr-1 h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.7 6.3l3 3m-9.4 9.4l-4 1 1-4 9.9-9.9a2.1 2.1 0 013 3L8.3 18.7z" />
-                    </svg>
-                    {{ getFulfillmentTypeLabel(product.fulfillment_type) }}
-                  </span>
-
-                  <span
-                    class="theme-badge"
-                    :class="getStockBadgeClass(product.stock_status)"
-                  >
-                    {{ getStockStatusLabel(product) }}
-                  </span>
-                </div>
-
-                <div class="mb-8 border-b theme-border pb-8" ref="priceSection">
-                  <div class="mb-3 flex flex-wrap items-center gap-2">
-                    <span class="text-sm theme-text-muted">{{ t('products.price') }}</span>
-                    <span v-if="(selectedSku && hasSkuPromotionPrice(selectedSku)) || (!selectedSku && hasPromotionPrice(product))" class="theme-badge theme-badge-danger">
-                      {{ t('products.promotionTag') }}
-                    </span>
-                    <span v-if="showSelectedSkuMemberBadge" class="theme-badge bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">
-                      {{ t('products.memberPriceTag') }}
-                    </span>
-                    <span v-if="hasSelectedSkuWholesalePrice" class="theme-badge theme-badge-success">
-                      {{ t('products.wholesaleTag') }}
-                    </span>
-                  </div>
-                  <div v-if="selectedSku && hasSelectedSkuWholesalePrice" class="space-y-2">
-                    <div class="flex flex-wrap items-end gap-4">
-                      <span
-                        class="theme-price-lg"
-                        :class="selectedSkuWholesaleFinalIsMember ? 'text-amber-600 dark:text-amber-300' : 'text-emerald-600 dark:text-emerald-300'"
-                      >
-                        {{ formatPrice(selectedSkuWholesaleFinalPrice!, siteCurrency) }}
-                      </span>
-                      <span class="theme-price-original">
-                        {{ formatPrice(selectedSku.price_amount, siteCurrency) }}
-                      </span>
-                    </div>
-                    <p
-                      class="text-sm font-medium"
-                      :class="selectedSkuWholesaleFinalIsMember ? 'text-amber-600 dark:text-amber-300' : 'text-emerald-600 dark:text-emerald-300'"
-                    >
-                      {{ selectedSkuWholesaleFinalIsMember ? t('products.memberPriceTag') : t('products.wholesaleTag') }} ·
-                      {{ t('products.saveAmount') }} {{ formatPrice(Number(selectedSku.price_amount) - Number(selectedSkuWholesaleFinalPrice), siteCurrency) }}
-                    </p>
-                  </div>
-                  <!-- 选中 SKU 且有促销价 -->
-                  <div v-else-if="selectedSku && hasSkuPromotionPrice(selectedSku)" class="space-y-2">
-                    <div class="flex flex-wrap items-end gap-4">
-                      <span v-if="selectedSkuPromotionFinalIsMember" class="theme-price-lg text-amber-600 dark:text-amber-300">
-                        {{ formatPrice(selectedSkuPromotionFinalPrice!, siteCurrency) }}
-                      </span>
-                      <span v-else class="theme-price-lg text-rose-600 dark:text-rose-300">
-                        {{ formatPrice(selectedSkuPromotionPrice!, siteCurrency) }}
-                      </span>
-                      <span class="theme-price-original">
-                        {{ formatPrice(selectedSku.price_amount, siteCurrency) }}
-                      </span>
-                    </div>
-                    <p v-if="selectedSkuPromotionFinalIsMember" class="text-sm font-medium text-amber-600 dark:text-amber-300">
-                      {{ t('products.memberPriceTag') }} · {{ t('products.saveAmount') }} {{ formatPrice(Number(selectedSku.price_amount) - Number(selectedSkuPromotionFinalPrice), siteCurrency) }}
-                    </p>
-                    <p v-else class="text-sm font-medium text-rose-500 dark:text-rose-300">
-                      {{ t('products.saveAmount') }} {{ formatPrice(getSkuPromotionSaveAmount(selectedSku), siteCurrency) }}
-                    </p>
-                  </div>
-                  <!-- 选中 SKU 有会员价但无促销价 -->
-                  <div v-else-if="selectedSku && hasMemberPrice" class="space-y-2">
-                    <div class="flex flex-wrap items-end gap-4">
-                      <span class="theme-price-lg text-amber-600 dark:text-amber-300">
-                        {{ formatPrice(selectedSkuMemberPrice!, siteCurrency) }}
-                      </span>
-                      <span class="theme-price-original">
-                        {{ formatPrice(selectedSku.price_amount, siteCurrency) }}
-                      </span>
-                    </div>
-                    <p class="text-sm font-medium text-amber-600 dark:text-amber-300">
-                      {{ t('products.memberPriceTag') }} · {{ t('products.saveAmount') }} {{ formatPrice(Number(selectedSku.price_amount) - selectedSkuMemberPrice!, siteCurrency) }}
-                    </p>
-                  </div>
-                  <!-- 选中 SKU 但无促销价也无会员价 -->
-                  <div v-else-if="selectedSku" class="flex items-end gap-4">
-                    <span class="theme-price-lg theme-text-accent">
-                      {{ formatPrice(selectedSku.price_amount, siteCurrency) }}
-                    </span>
-                  </div>
-                  <!-- 未选 SKU，产品级有促销价 -->
-                  <div v-else-if="hasPromotionPrice(product)" class="space-y-2">
-                    <div class="flex flex-wrap items-end gap-4">
-                      <span class="theme-price-lg text-rose-600 dark:text-rose-300">
-                        {{ formatPrice(getPromotionPriceAmount(product), siteCurrency) }}
-                      </span>
-                      <span class="theme-price-original">
-                        {{ formatPrice(product.price_amount, siteCurrency) }}
-                      </span>
-                    </div>
-                    <p class="text-sm font-medium text-rose-500 dark:text-rose-300">
-                      {{ t('products.saveAmount') }} {{ formatPrice(getPromotionSaveAmount(product), siteCurrency) }}
-                    </p>
-                  </div>
-                  <!-- 未选 SKU，无促销 -->
-                  <div v-else class="flex items-end gap-4">
-                    <span class="theme-price-lg theme-text-accent">
-                      {{ formatPrice(product.price_amount, siteCurrency) }}
-                    </span>
-                  </div>
-                </div>
-
-                <!-- 批发价规则展示 -->
-                <div v-if="hasWholesalePrices(product)" class="mb-8 rounded-xl border border-emerald-200 bg-emerald-50/50 px-4 py-3 dark:border-emerald-800/50 dark:bg-emerald-950/20">
-                  <h2 class="mb-2 flex items-center gap-1.5 text-sm font-bold text-emerald-700 dark:text-emerald-300">
-                    {{ t('products.wholesaleRulesTitle') }}
-                  </h2>
-                  <div class="flex flex-wrap gap-2">
-                    <span v-for="tier in getWholesalePrices(product)" :key="tier.min_quantity" class="rounded-full border border-emerald-200 bg-white/70 px-3 py-1 text-xs font-medium text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300">
-                      {{ formatWholesaleTier(tier) }}
-                    </span>
-                  </div>
-                </div>
-
-                <!-- 活动规则展示 -->
-                <div v-if="hasPromotionRules(product)" class="mb-8 rounded-xl border border-orange-200 dark:border-orange-800/50 bg-orange-50/50 dark:bg-orange-950/20 px-4 py-3">
-                  <h2 class="mb-2 text-sm font-bold text-orange-700 dark:text-orange-300 flex items-center gap-1.5">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A2 2 0 013 12V7a4 4 0 014-4z" />
-                    </svg>
-                    {{ t('products.promotionRulesTitle') }}
-                  </h2>
-                  <ul class="space-y-1">
-                    <li v-for="rule in getPromotionRules(product)" :key="rule.id" class="text-sm text-orange-600 dark:text-orange-300/90 flex items-center gap-1.5">
-                      <span class="w-1 h-1 rounded-full bg-orange-400 dark:bg-orange-500 shrink-0"></span>
-                      <span>{{ formatPromotionRule(rule) }}</span>
-                    </li>
-                  </ul>
-                </div>
-
-                <div v-if="activeSkus.length" class="mb-8">
-                  <h2 class="mb-3 text-sm font-bold uppercase tracking-widest theme-text-muted">
-                    {{ t('productDetail.skuTitle') }}
-                  </h2>
-                  <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                    <button
-                      v-for="sku in activeSkus"
-                      :key="sku.id"
-                      type="button"
-                      class="flex flex-col items-start rounded-xl border px-3 py-2 text-sm transition-all min-h-[44px]"
-                      :class="[
-                        normalizeSkuId(sku.id) === selectedSkuId ? 'theme-selected-surface ring-1 ring-primary/30' : 'theme-btn-secondary',
-                        isSkuPurchasable(sku) ? 'hover:-translate-y-0.5' : 'cursor-not-allowed opacity-55 border-dashed',
-                      ]"
-                      :disabled="!isSkuPurchasable(sku)"
-                      @click="selectedSkuId = normalizeSkuId(sku.id)"
-                    >
-                      <span class="font-semibold leading-tight">{{ skuDisplayText(sku) }}</span>
-                      <span
-                        class="mt-1 rounded-full border px-2 py-0.5 text-[11px]"
-                        :class="skuStockBadgeClass(sku)"
-                      >
-                        {{ skuStockText(sku) }}
-                      </span>
-                    </button>
-                  </div>
-                  <p v-if="requiresSKUSelection" class="mt-2 text-xs text-amber-500">
-                    {{ t('productDetail.skuRequired') }}
-                  </p>
-                </div>
-
-                <div class="mb-8">
-                  <h2 class="mb-3 text-sm font-bold uppercase tracking-widest theme-text-muted">
-                    {{ t('productDetail.description') }}
-                  </h2>
-                  <p class="text-lg leading-relaxed theme-text-secondary">
-                    {{ getLocalizedText(product.description) }}
-                  </p>
-                </div>
-              </div>
-
-              <!-- Quantity Selector -->
-                <div class="mb-8">
-                  <h2 class="mb-3 text-sm font-bold uppercase tracking-widest theme-text-muted">
-                    {{ t('productDetail.quantity') }}
-                  </h2>
-                  <div class="flex items-center rounded-lg border theme-border overflow-hidden w-fit">
-                    <button
-                      type="button"
-                      class="w-10 h-10 flex items-center justify-center theme-text-secondary hover:bg-gray-50 dark:hover:bg-white/5 transition-colors disabled:opacity-30"
-                      :disabled="quantity <= quantityEffectiveMin"
-                      @click="quantity = Math.max(quantityEffectiveMin, quantity - 1)"
-                    >
-                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
-                        <path stroke-linecap="round" d="M20 12H4" />
-                      </svg>
-                    </button>
-                    <input
-                      type="text"
-                      inputmode="numeric"
-                      class="w-14 h-10 text-center text-sm font-semibold theme-text-primary border-x theme-border bg-transparent outline-none tabular-nums [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-                      :value="quantity"
-                      @change="handleQuantityInput($event)"
-                      @keydown.enter.prevent="($event.target as HTMLInputElement)?.blur()"
-                    />
-                    <button
-                      type="button"
-                      class="w-10 h-10 flex items-center justify-center theme-text-secondary hover:bg-gray-50 dark:hover:bg-white/5 transition-colors disabled:opacity-30"
-                      :disabled="quantityEffectiveLimit !== null && quantity >= quantityEffectiveLimit"
-                      @click="quantity = quantity + 1"
-                    >
-                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
-                        <path stroke-linecap="round" d="M12 4v16m8-8H4" />
-                      </svg>
-                    </button>
-                  </div>
-                </div>
-
-              <!-- Purchase Actions (Desktop + original position) -->
-              <div ref="purchaseActionsRef" class="mt-auto space-y-6">
-                <p v-if="cannotPurchaseReason" class="rounded-xl border theme-alert-danger px-4 py-3 text-sm font-semibold">
-                  {{ cannotPurchaseReason }}
-                </p>
-                <p v-if="purchaseWarning" class="rounded-xl border theme-alert-warning px-4 py-3 text-sm font-semibold">
-                  {{ purchaseWarning }}
-                </p>
-
-                <div class="space-y-3">
-                  <button v-if="requiresLogin" @click="goLogin"
-                    class="w-full px-6 py-4 theme-btn-primary font-bold rounded-xl transition-colors min-h-[48px]">
-                    {{ t('productDetail.loginToBuy') }}
-                  </button>
-                  <div v-else class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <button @click="addToCart" :disabled="!canPurchase"
-                      class="px-6 py-4 border theme-btn-secondary font-bold rounded-xl cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 min-h-[48px]">
-                      {{ t('productDetail.addToCart') }}
-                    </button>
-                    <button @click="buyNow" :disabled="!canPurchase"
-                      class="px-6 py-4 theme-btn-primary font-bold rounded-xl transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 min-h-[48px]">
-                      {{ t('productDetail.buyNow') }}
-                    </button>
-                  </div>
-                </div>
-
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Details Content Card -->
-        <div v-if="product.content"
-          class="theme-panel backdrop-blur-xl border rounded-3xl overflow-hidden mb-12 p-6 md:p-8 lg:p-12 relative">
-          <h2
-            class="text-2xl font-bold mb-8 theme-text-primary flex items-center gap-3 border-b theme-border pb-6">
-            <span class="w-1.5 h-8 theme-accent-stick rounded-full"></span>
-            {{ t('productDetail.details') }}
-          </h2>
-          <div v-html="processHtmlForDisplay(getLocalizedText(product.content))"
-            class="prose prose-gray dark:prose-invert prose-lg max-w-none theme-prose">
-          </div>
-        </div>
-
-        <!-- Related Posts -->
-        <section v-if="relatedPosts.length"
-          class="theme-panel backdrop-blur-xl border rounded-3xl overflow-hidden mb-12 p-6 md:p-8 lg:p-12 relative">
-          <h2 class="text-2xl font-bold theme-text-primary mb-8 flex items-center gap-3 border-b theme-border pb-6">
-            <span class="w-1.5 h-8 theme-accent-stick rounded-full"></span>
-            {{ t('productDetail.relatedPosts') }}
-          </h2>
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            <router-link
-              v-for="rp in relatedPosts"
-              :key="rp.id"
-              :to="`/blog/${rp.slug}`"
-              class="group theme-panel-soft backdrop-blur-md border rounded-2xl overflow-hidden hover:shadow-xl hover:-translate-y-0.5 transition-all flex flex-col"
-            >
-              <div v-if="rp.thumbnail" class="h-32 overflow-hidden relative">
-                <img :src="getImageUrl(rp.thumbnail)" :alt="getLocalizedText(rp.title)" loading="lazy"
-                  class="h-full w-full object-cover transition-transform group-hover:scale-110" />
-              </div>
-              <div class="p-5 flex flex-col flex-1">
-                <h3 class="font-semibold theme-text-primary line-clamp-2 mb-2">{{ getLocalizedText(rp.title) }}</h3>
-                <p v-if="rp.summary" class="text-sm theme-text-secondary line-clamp-2 leading-relaxed mb-3">
-                  {{ getLocalizedText(rp.summary) }}
-                </p>
-                <time class="mt-auto text-xs theme-text-muted font-mono">
-                  {{ formatRelatedPostDate(rp.published_at) }}
-                </time>
-              </div>
-            </router-link>
-          </div>
-        </section>
-
-        <!-- Back Button -->
-        <div class="mb-12 text-center">
-          <router-link to="/products"
-            class="inline-flex items-center space-x-2 theme-link-muted transition-colors border-b border-transparent hover:border-current pb-1">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-            </svg>
-            <span>{{ t('productDetail.backToProducts') }}</span>
-          </router-link>
-        </div>
-
-        <!-- Mobile Fixed Purchase Bar -->
-        <ProductMobileBar
-          :visible="showMobileBar && !!product && !loading"
-          :requires-login="requiresLogin"
-          :can-purchase="canPurchase"
-          :show-member-price="mobileBarShowMemberPrice"
-          :member-price-display="mobileBarMemberPriceDisplay"
-          :show-sku-promotion-price="mobileBarShowSkuPromotionPrice"
-          :sku-promotion-price-display="mobileBarSkuPromotionPriceDisplay"
-          :show-sku-price="mobileBarShowSkuPrice"
-          :sku-price-display="mobileBarSkuPriceDisplay"
-          :show-product-promotion-price="mobileBarShowProductPromotionPrice"
-          :product-promotion-price-display="mobileBarProductPromotionPriceDisplay"
-          :product-price-display="mobileBarProductPriceDisplay"
-          @add-to-cart="addToCart"
-          @buy-now="buyNow"
-          @go-login="goLogin"
-        />
+      <!-- Not Found -->
+      <div v-else-if="!product" class="rounded-3xl border theme-border theme-panel p-10 text-center space-y-4">
+        <p class="text-base font-bold theme-text-primary">未找到该商品或已下架</p>
+        <router-link
+          to="/"
+          class="inline-flex px-5 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white text-xs font-extrabold">
+          返回首页选择商品
+        </router-link>
       </div>
 
-      <!-- Error State -->
-      <EmptyState
+      <!-- ONE-PAGE DIRECT CHECKOUT CARD -->
+      <div
         v-else
-        size="lg"
-        icon="alert"
-        :title="t('productDetail.notFound')"
-      >
-        <template #action>
-          <button
-            @click="loadProduct"
-            class="inline-flex items-center gap-2 theme-btn-primary px-6 py-2.5 rounded-full font-semibold transition-transform hover:scale-105"
-          >
-            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-            </svg>
-            {{ t('errorBoundary.retry') }}
-          </button>
+        class="rounded-3xl border-2 theme-panel p-5 sm:p-8 space-y-6 shadow-lg"
+        :class="isPro ? 'border-fuchsia-500/60' : 'border-emerald-500/60'">
+        <!-- 1. Product Header -->
+        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b theme-border pb-5">
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span
+                class="px-3 py-0.5 rounded-full text-white text-xs font-extrabold bg-gradient-to-r"
+                :class="accentGradientClass">
+                {{ isPro ? '👑 算力天花板 · 尊享旗舰' : '🔥 主力爆款 · 原号直充' }}
+              </span>
+              <span
+                class="text-xs font-bold"
+                :class="availableStock > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-500'">
+                {{ availableStock > 0 ? `● 现货秒发 (余 ${availableStock} 张)` : '● 自助库存暂空 (可加微信人工充)' }}
+              </span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight theme-text-primary">
+              {{ productTitle }}
+            </h1>
+            <p v-if="productShortDesc" class="text-xs sm:text-sm theme-text-secondary whitespace-pre-line leading-relaxed">
+              {{ productShortDesc }}
+            </p>
+          </div>
+
+          <div class="sm:text-right shrink-0">
+            <div class="text-3xl font-extrabold tabular-nums" :class="accentTextClass">
+              {{ displayUnitPriceText }}
+            </div>
+            <div class="text-xs theme-text-muted">自动发卡 · 购后可开发票</div>
+          </div>
+        </div>
+
+        <!-- 2. PRO ONLY: WeChat -¥10 Private Transfer Deal Option -->
+        <div
+          v-if="isPro"
+          class="p-4 rounded-2xl border-2 border-emerald-500/50 bg-emerald-500/10 space-y-2.5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1 text-xs">
+              <div class="font-extrabold text-emerald-600 dark:text-emerald-400 text-sm">
+                💬 省钱选项：微信私聊转账仅需 ¥{{ proWechatPriceText }}（立减 {{ proWechatDiscount }} 元）
+              </div>
+              <p class="theme-text-secondary leading-relaxed">
+                添加站长微信 <strong class="font-mono theme-text-primary">{{ wechatId }}</strong> 先微信转账
+                <strong>¥{{ proWechatPriceText }}</strong>，站长人工发您卡密；若想 24 小时免等待秒拿卡，直接走下方在线自助支付即可。
+              </p>
+            </div>
+            <button
+              type="button"
+              @click="copyWechat"
+              class="px-4 py-2.5 rounded-xl bg-emerald-500 text-white text-xs font-extrabold shrink-0 hover:opacity-95 shadow-xs">
+              {{ wxCopied ? '微信号已复制 ✓' : `复制微信转 ¥${proWechatPriceText}` }}
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. Important Product Instructions / Warranty Rules (if configured in admin) -->
+        <div
+          v-if="sanitizedContentHtml"
+          class="p-4 rounded-2xl border border-orange-500/30 bg-orange-500/5 space-y-1.5 text-xs">
+          <div class="font-extrabold text-orange-600 dark:text-orange-400 flex items-center justify-between">
+            <span>📌 充值与质保须知（下单前请确认）</span>
+          </div>
+          <div
+            class="prose prose-sm max-w-none dark:prose-invert theme-text-secondary leading-relaxed text-xs"
+            v-html="sanitizedContentHtml"></div>
+        </div>
+
+        <!-- Multi-SKU Selector (Only shown if product has more than 1 active SKU) -->
+        <div v-if="activeSkus.length > 1" class="space-y-2">
+          <div class="text-xs font-bold theme-text-primary">选择规格</div>
+          <div class="flex flex-wrap gap-2">
+            <button
+              v-for="sku in activeSkus"
+              :key="sku.id"
+              type="button"
+              @click="selectedSkuId = Number(sku.id)"
+              class="px-3.5 py-2 rounded-xl border text-xs font-bold transition-colors"
+              :class="
+                Number(selectedSkuId) === Number(sku.id)
+                  ? 'border-violet-500 bg-violet-500/15 text-violet-600 dark:text-violet-300'
+                  : 'theme-border theme-surface-soft theme-text-secondary'
+              ">
+              {{ formatSkuLabel(sku) }} · ¥{{ sku.price_amount }}
+            </button>
+          </div>
+        </div>
+
+        <!-- Wholesale Tier Pills (When available and not overriding price) -->
+        <div v-if="wholesaleTiers.length > 0 && !useCustomPrice" class="flex flex-wrap items-center gap-2 text-xs">
+          <span class="font-bold theme-text-muted">多买优惠：</span>
+          <span
+            v-for="tier in wholesaleTiers"
+            :key="tier.min_quantity"
+            class="px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 font-semibold">
+            满 {{ tier.min_quantity }} 张 · ¥{{ tier.unit_price }}/张
+          </span>
+        </div>
+
+        <!-- 4. PLUS ONLY: Custom Higher Unit Price for Invoice Reimbursement -->
+        <div
+          v-if="!isPro"
+          class="p-4 rounded-2xl border border-amber-500/45 bg-amber-500/5 space-y-3">
+          <div class="flex items-start sm:items-center justify-between gap-3 text-xs">
+            <div class="space-y-0.5">
+              <div class="font-extrabold text-amber-600 dark:text-amber-400">
+                🧾 需要自定义更高购买金额用于报销开票？（如设为 ¥140）
+              </div>
+              <p class="theme-text-muted">
+                开启后可自行设定单张购买价（不得低于当前售价 ¥{{ baseSkuPriceNumber.toFixed(2) }}），付款即按设定金额扣款。
+              </p>
+            </div>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer shrink-0 font-extrabold theme-text-primary select-none">
+              <input
+                v-model="useCustomPrice"
+                type="checkbox"
+                class="accent-amber-500 w-4 h-4 rounded" />
+              <span>自定义金额</span>
+            </label>
+          </div>
+
+          <div
+            v-if="useCustomPrice"
+            class="pt-2.5 border-t border-amber-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2">
+              <label for="viva-custom-unit-price" class="font-bold theme-text-primary">设定单张售价 (¥)：</label>
+              <input
+                id="viva-custom-unit-price"
+                v-model="customPriceRaw"
+                type="number"
+                :min="baseSkuPriceNumber"
+                max="10000"
+                step="0.01"
+                class="w-32 px-3 py-1.5 rounded-xl border border-amber-500 theme-panel font-mono font-extrabold text-sm theme-text-primary focus:outline-none" />
+              <span class="theme-text-muted">最低 ¥{{ baseSkuPriceNumber.toFixed(2) }}</span>
+            </div>
+            <span v-if="customPriceInvalidReason" class="text-rose-500 font-bold">
+              ⚠️ {{ customPriceInvalidReason }}
+            </span>
+          </div>
+        </div>
+
+        <!-- 5. Buyer Identity (Guest Email + Query Password OR Member Banner) -->
+        <div v-if="memberOnlyBlocked" class="p-4 rounded-2xl border border-amber-500/40 bg-amber-500/10 flex items-center justify-between gap-3 text-xs">
+          <span class="font-bold theme-text-primary">该商品需登录会员账号后购买</span>
           <router-link
-            to="/products"
-            class="inline-flex items-center border theme-btn-secondary px-6 py-2.5 rounded-full font-semibold transition-transform hover:scale-105"
-          >
-            {{ t('productDetail.backToProducts') }}
+            :to="`/auth/login?redirect=${encodeURIComponent(route.fullPath)}`"
+            class="px-4 py-2 rounded-xl bg-violet-600 text-white font-extrabold">
+            前往登录
           </router-link>
-        </template>
-      </EmptyState>
+        </div>
+
+        <div v-else-if="userAuthStore.isAuthenticated" class="p-3.5 rounded-2xl border theme-border theme-surface-soft flex items-center justify-between gap-2 text-xs">
+          <span class="font-semibold theme-text-primary">
+            ✓ 已使用会员账号登录，支付后卡密将自动归档至「我的订单」
+          </span>
+          <label v-if="walletBalanceCents > 0" class="inline-flex items-center gap-1.5 font-bold text-emerald-600 dark:text-emerald-400 cursor-pointer">
+            <input v-model="useBalance" type="checkbox" class="accent-emerald-500" />
+            <span>使用余额抵扣 (可用 {{ formatPrice(walletBalance, previewCurrency) }})</span>
+          </label>
+        </div>
+
+        <div v-else class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="space-y-1.5">
+            <label for="viva-guest-email" class="text-xs font-bold theme-text-primary flex items-center justify-between">
+              <span>接收邮箱 <span class="text-rose-500">*</span></span>
+              <span class="text-emerald-600 dark:text-emerald-400">免注册直购</span>
+            </label>
+            <input
+              id="viva-guest-email"
+              v-model="guestEmail"
+              type="email"
+              autocomplete="email"
+              placeholder="输入常用邮箱（接收卡密备份与查单）"
+              class="w-full px-3.5 py-2.5 rounded-xl border theme-border theme-surface-soft text-xs sm:text-sm theme-text-primary focus:outline-none focus:border-fuchsia-500" />
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="viva-guest-pwd" class="text-xs font-bold theme-text-primary flex items-center justify-between">
+              <span>设置查单密码 <span class="text-rose-500">*</span></span>
+              <span class="theme-text-muted">凭此随时找回卡密</span>
+            </label>
+            <input
+              id="viva-guest-pwd"
+              v-model="guestPassword"
+              type="text"
+              autocomplete="off"
+              placeholder="设置一个简单的查单密码（建议 6 位以上）"
+              class="w-full px-3.5 py-2.5 rounded-xl border theme-border theme-surface-soft text-xs sm:text-sm font-mono theme-text-primary focus:outline-none focus:border-fuchsia-500" />
+          </div>
+        </div>
+
+        <!-- 6. Quantity & Live Checkout Coupon Draw (Retaining current timing!) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- Quantity -->
+          <div class="p-3.5 rounded-2xl border theme-border theme-surface-soft flex items-center justify-between">
+            <div>
+              <span class="text-xs font-bold theme-text-primary">购买张数</span>
+              <span v-if="maxQtyLimit < 99" class="text-[11px] theme-text-muted ml-1.5">(单次最多 {{ maxQtyLimit }} 张)</span>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <button
+                type="button"
+                @click="changeQuantity(-1)"
+                :disabled="quantity <= minQtyLimit"
+                class="w-8 h-8 rounded-lg border theme-border theme-panel hover:border-fuchsia-500 font-extrabold text-xs disabled:opacity-40">
+                -
+              </button>
+              <span class="w-8 text-center font-mono font-extrabold text-sm tabular-nums theme-text-primary">
+                {{ quantity }}
+              </span>
+              <button
+                type="button"
+                @click="changeQuantity(1)"
+                :disabled="quantity >= maxQtyLimit"
+                class="w-8 h-8 rounded-lg border theme-border theme-panel hover:border-fuchsia-500 font-extrabold text-xs disabled:opacity-40">
+                +
+              </button>
+            </div>
+          </div>
+
+          <!-- Coupon Draw / Promo Code Box -->
+          <div class="p-3.5 rounded-2xl border border-dashed border-fuchsia-500/50 bg-fuchsia-500/5 flex flex-col justify-center gap-1.5">
+            <template v-if="useCustomPrice">
+              <div class="text-xs font-bold text-amber-600 dark:text-amber-400">
+                🧾 已开启自定义金额（暂停叠加优惠券，确保实付额一致）
+              </div>
+            </template>
+
+            <template v-else-if="currentDrawClaim">
+              <div class="flex items-center justify-between gap-2 text-xs">
+                <span class="font-extrabold text-emerald-600 dark:text-emerald-400">
+                  🎉 {{ activeDrawToken ? `已抵扣抽奖券 -${confirmedDrawDiscount || formatPrice(currentDrawClaim.amount, previewCurrency)}` : `已抽中立减 ${formatPrice(currentDrawClaim.amount, previewCurrency)}` }}
+                </span>
+                <button
+                  type="button"
+                  @click="selectDrawnCoupon(!activeDrawToken)"
+                  class="px-2.5 py-1 rounded-lg bg-fuchsia-500/15 text-fuchsia-600 dark:text-fuchsia-300 font-bold hover:bg-fuchsia-500/25 shrink-0">
+                  {{ activeDrawToken ? '取消抵扣' : '立即使用' }}
+                </button>
+              </div>
+            </template>
+
+            <template v-else-if="canShowCouponDraw">
+              <div class="flex items-center justify-between gap-2 text-xs">
+                <span class="font-extrabold text-fuchsia-600 dark:text-fuchsia-400">🎰 本单专属随机立减</span>
+                <button
+                  type="button"
+                  :disabled="drawingCoupon"
+                  @click="handleCouponDraw"
+                  class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-fuchsia-600 to-orange-500 text-white font-extrabold hover:opacity-95 disabled:opacity-50 shrink-0 shadow-xs">
+                  {{ drawingCoupon ? '开奖中...' : '点此抽立减券' }}
+                </button>
+              </div>
+            </template>
+
+            <template v-else>
+              <div class="flex items-center justify-between gap-2 text-xs">
+                <span class="font-bold text-fuchsia-600 dark:text-fuchsia-400">
+                  {{ !userAuthStore.isAuthenticated && (!guestEmailValid || !guestPassword.trim()) ? '🎰 填好邮箱密码即可抽本单立减券' : '🎁 优惠码抵扣' }}
+                </span>
+                <button
+                  type="button"
+                  @click="showManualCouponInput = !showManualCouponInput"
+                  class="text-xs underline font-semibold theme-text-secondary hover:theme-text-primary shrink-0">
+                  {{ showManualCouponInput ? '收起' : '输入优惠码' }}
+                </button>
+              </div>
+            </template>
+
+            <div v-if="showManualCouponInput && !useCustomPrice" class="pt-1 flex items-center gap-2">
+              <input
+                v-model="couponCode"
+                type="text"
+                placeholder="输入优惠券码自动抵扣"
+                class="flex-1 px-2.5 py-1.5 rounded-lg border theme-border theme-panel text-xs font-mono theme-text-primary focus:outline-none focus:border-fuchsia-500" />
+            </div>
+            <p v-if="drawError" class="text-xs text-rose-500 font-semibold">{{ drawError }}</p>
+          </div>
+        </div>
+
+        <!-- 7. Payment Channel Selector -->
+        <div v-if="requiresOnlineChannel" class="space-y-2">
+          <div class="text-xs font-bold theme-text-primary">选择支付方式</div>
+          <div v-if="paymentChannels.length > 0" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs sm:text-sm">
+            <button
+              v-for="ch in paymentChannels"
+              :key="ch.id"
+              type="button"
+              :disabled="isChannelDisabledForAmount(ch)"
+              @click="handleSelectChannel(ch)"
+              class="p-3 rounded-2xl border-2 font-extrabold flex items-center justify-center gap-2 transition-all disabled:opacity-40"
+              :class="channelButtonClass(ch)">
+              <span>{{ channelIcon(ch) }}</span>
+              <span class="truncate">{{ ch.name }}</span>
+            </button>
+          </div>
+          <div v-else class="p-3 rounded-xl border theme-border theme-surface-soft text-xs theme-text-muted">
+            {{ userAuthStore.isAuthenticated && previewLoading ? '正在加载可用支付通道...' : '暂无匹配的在线支付通道，请联系站长微信处理' }}
+          </div>
+        </div>
+
+        <!-- Guest Captcha (Only rendered if enabled in site config for guest_create_order) -->
+        <div v-if="guestCaptchaEnabled" class="p-4 rounded-2xl border theme-border theme-surface-soft space-y-2">
+          <div class="text-xs font-bold theme-text-primary">安全人机验证</div>
+          <ImageCaptcha
+            v-if="captchaProvider === 'image'"
+            ref="guestImageCaptchaRef"
+            v-model="guestCaptchaPayload"
+            :disabled="submitting" />
+          <TurnstileCaptcha
+            v-else-if="captchaProvider === 'turnstile' && turnstileSiteKey"
+            ref="guestTurnstileRef"
+            v-model="guestTurnstileToken"
+            :site-key="turnstileSiteKey" />
+        </div>
+
+        <!-- Invoice Transparency Tip -->
+        <div class="px-4 py-2.5 rounded-xl bg-amber-500/10 border border-amber-500/25 text-xs theme-text-secondary leading-relaxed">
+          🧾 <strong class="text-amber-600 dark:text-amber-400">关于开发票：</strong>支付成功后的交付页会提醒您准备好
+          <strong>8% 额外税金、发票抬头、纳税人识别号</strong> 并提供站长微信（<code class="font-mono">{{ wechatId }}</code>）直接私发电子发票。
+        </div>
+
+        <!-- Error Alert -->
+        <div
+          v-if="error || previewError"
+          role="alert"
+          class="p-3.5 rounded-xl border border-rose-500/40 bg-rose-500/10 text-xs font-bold text-rose-600 dark:text-rose-400">
+          {{ error || previewError }}
+        </div>
+
+        <!-- 8. Total & Pay CTA -->
+        <div class="pt-4 border-t theme-border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div class="text-xs theme-text-muted flex items-center gap-2">
+              <span>应付总额</span>
+              <span v-if="previewLoading" class="text-[11px] text-fuchsia-500">计算中...</span>
+              <span v-else-if="discountSummaryText" class="text-[11px] text-emerald-600 dark:text-emerald-400 font-bold">
+                {{ discountSummaryText }}
+              </span>
+            </div>
+            <div class="text-3xl font-extrabold tabular-nums theme-text-primary">
+              {{ payableTotalDisplay }}
+            </div>
+          </div>
+
+          <button
+            type="button"
+            :disabled="submitting || availableStock <= 0 || Boolean(customPriceInvalidReason) || memberOnlyBlocked"
+            @click="handleSubmitOrder"
+            class="px-8 py-3.5 rounded-2xl bg-gradient-to-r text-white font-extrabold text-sm shadow-lg hover:opacity-95 transition-opacity disabled:opacity-45 disabled:cursor-not-allowed"
+            :class="accentGradientClass">
+            <span v-if="availableStock <= 0">自助库存已售罄（请加微信 {{ wechatId }}）</span>
+            <span v-else-if="submitting">正在创建订单并拉起支付...</span>
+            <span v-else>立即扫码支付 →</span>
+          </button>
+        </div>
+      </div>
     </div>
+
+    <!-- Coupon Draw Result Celebration Dialog -->
+    <Teleport to="body">
+      <dialog
+        ref="couponDrawDialog"
+        aria-labelledby="viva-draw-title"
+        class="m-auto w-[min(92vw,24rem)] rounded-3xl border-2 border-fuchsia-500/50 theme-panel p-6 theme-text-primary shadow-2xl backdrop:bg-black/60"
+        @click.self="couponDrawDialog?.close()">
+        <div class="text-center space-y-2">
+          <div class="text-xs font-extrabold text-fuchsia-500 uppercase tracking-wider">LUCKY COUPON</div>
+          <h2 id="viva-draw-title" class="text-lg font-extrabold">🎉 恭喜抽中本单立减券！</h2>
+          <p class="text-3xl font-extrabold text-emerald-500 tabular-nums py-1">
+            -{{ confirmedDrawDiscount }}
+          </p>
+          <p class="text-xs theme-text-muted">已自动为您抵扣至当前订单应付金额</p>
+          <button
+            type="button"
+            autofocus
+            @click="couponDrawDialog?.close()"
+            class="mt-4 w-full py-2.5 rounded-xl bg-gradient-to-r from-fuchsia-600 to-orange-500 text-white text-xs font-extrabold">
+            太棒了，继续支付
+          </button>
+        </div>
+      </dialog>
+    </Teleport>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted, computed, watch, nextTick } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { useI18n } from 'vue-i18n'
+import DOMPurify from 'dompurify'
+import { guestOrderAPI, productAPI, userOrderAPI, walletAPI, type CaptchaPayload } from '../api'
+import type { CouponDrawClaim } from '../api/order'
 import { useAppStore } from '../stores/app'
-import { productAPI } from '../api'
-import { getImageUrl } from '../utils/image'
-import { processHtmlForDisplay } from '../utils/content'
-import { useCartStore } from '../stores/cart'
-import { useBuyNowStore } from '../stores/buyNow'
 import { useUserAuthStore } from '../stores/userAuth'
-import { useUserProfileStore } from '../stores/userProfile'
+import { useLocalized } from '../composables/useProduct'
+import { usePageSeo } from '../composables/usePageSeo'
+import { useCheckoutCouponDraw } from '../composables/useCheckoutCouponDraw'
 import { debounceAsync } from '../utils/debounce'
-import { useHead } from '@unhead/vue'
-// centsToAmount used internally by composable
+import { amountToCents, centsToAmount } from '../utils/money'
 import { buildSkuDisplayText, normalizeSkuId } from '../utils/sku'
-import { useLocalized, useProductLabels } from '../composables/useProduct'
-import { toast } from '../composables/useToast'
-import ProductImageGallery from '../components/product/ProductImageGallery.vue'
-import ProductMobileBar from '../components/product/ProductMobileBar.vue'
-import BreadcrumbNav from '../components/BreadcrumbNav.vue'
-import EmptyState from '../components/EmptyState.vue'
+import { getAffiliateCode, getAffiliateVisitorKey } from '../utils/affiliate'
+import { copyText } from '../utils/clipboard'
+import ImageCaptcha from '../components/captcha/ImageCaptcha.vue'
+import TurnstileCaptcha from '../components/captcha/TurnstileCaptcha.vue'
+import {
+  isProProduct,
+  PRO_FALLBACK_PRICE,
+  PRO_WECHAT_DISCOUNT,
+  resolveAvailableStock,
+  VIVA_WECHAT_ID,
+} from '../utils/vivaCatalog'
 
 const route = useRoute()
 const router = useRouter()
-const { t } = useI18n()
 const appStore = useAppStore()
-const cartStore = useCartStore()
-const buyNowStore = useBuyNowStore()
 const userAuthStore = useUserAuthStore()
-const userProfileStore = useUserProfileStore()
-
 const { getLocalizedText, siteCurrency, formatPrice } = useLocalized()
-const { getPurchaseTypeLabel, getFulfillmentTypeLabel, getStockBadgeClass, getStockStatusLabel, hasPromotionPrice, getPromotionPriceAmount, getPromotionSaveAmount, hasSkuPromotionPrice, getSkuPromotionPriceAmount, getSkuPromotionSaveAmount, hasPromotionRules, getPromotionRules, hasWholesalePrices, getWholesalePrices, resolveWholesalePriceAmount, resolveMemberPriceAmount } = useProductLabels()
-
-const formatPromotionRule = (rule: any) => {
-  const amount = formatPrice(rule.min_amount, siteCurrency.value)
-  const value = rule.type === 'percent' ? String(rule.value) : formatPrice(rule.value, siteCurrency.value)
-  const hasMin = Number(rule.min_amount) > 0
-  switch (rule.type) {
-    case 'percent':
-      return hasMin ? t('products.promotionHintPercent', { amount, value }) : t('products.promotionHintPercentNoMin', { value })
-    case 'fixed':
-      return hasMin ? t('products.promotionHintFixed', { amount, value }) : t('products.promotionHintFixedNoMin', { value })
-    case 'special_price':
-      return hasMin ? t('products.promotionHintSpecial', { amount, value }) : t('products.promotionHintSpecialNoMin', { value })
-    default:
-      return rule.name || ''
-  }
-}
 
 const loading = ref(true)
 const product = ref<any>(null)
-const relatedPosts = computed<any[]>(() => product.value?.related_posts || [])
-const formatRelatedPostDate = (dateString: string) => {
-  if (!dateString) return ''
-  const date = new Date(dateString)
-  return date.toLocaleDateString(appStore.locale, { year: 'numeric', month: 'long', day: 'numeric' })
-}
-const currentImage = ref<string>('')
-const selectedSkuId = ref(0)
+const selectedSkuId = ref<number>(0)
 const quantity = ref(1)
-const purchaseWarning = ref('')
-const purchaseActionsRef = ref<HTMLElement | null>(null)
-const showMobileBar = ref(false)
-let observer: IntersectionObserver | null = null
 
-const activeSkus = computed(() => {
-  const rows = Array.isArray(product.value?.skus) ? product.value.skus : []
-  return rows.filter((sku: any) => Boolean(sku?.is_active))
+// Plus custom higher price state
+const useCustomPrice = ref(false)
+const customPriceRaw = ref<string | number>('140')
+
+// Guest credentials (prefilled from previous order if available)
+const guestEmail = ref('')
+const guestPassword = ref('')
+
+// Coupon & Coupon Draw
+const couponCode = ref('')
+const showManualCouponInput = ref(false)
+const normalizedCouponCode = computed(() => (useCustomPrice.value ? '' : couponCode.value.trim()))
+const couponDrawDialog = ref<HTMLDialogElement | null>(null)
+const { checkoutId, drawClaim, saveClaim, resetCheckoutId } = useCheckoutCouponDraw()
+const drawingCoupon = ref(false)
+const drawError = ref('')
+const previewDrawContext = ref('')
+const previewDrawToken = ref('')
+let drawExpiryTimer: number | undefined
+let viewUnmounted = false
+
+// Preview & Payment state
+const preview = ref<any>(null)
+const previewLoading = ref(false)
+const previewError = ref('')
+const previewRequestId = ref(0)
+const orderPaymentChannels = ref<any[]>([])
+const orderPaymentChannelsReqId = ref(0)
+const selectedChannelId = ref<number | null>(null)
+const useBalance = ref(false)
+const walletBalance = ref('0')
+
+// Captcha
+const guestCaptchaPayload = ref<CaptchaPayload>({})
+const guestTurnstileToken = ref('')
+const guestImageCaptchaRef = ref<InstanceType<typeof ImageCaptcha> | null>(null)
+const guestTurnstileRef = ref<InstanceType<typeof TurnstileCaptcha> | null>(null)
+
+// Submission & Copy helpers
+const submitting = ref(false)
+const error = ref('')
+const wxCopied = ref(false)
+const wechatId = VIVA_WECHAT_ID
+const proWechatDiscount = PRO_WECHAT_DISCOUNT
+
+const isPro = computed(() => isProProduct(product.value))
+const accentGradientClass = computed(() =>
+  isPro.value ? 'from-violet-600 via-fuchsia-600 to-orange-500' : 'from-emerald-500 to-cyan-500',
+)
+const accentTextClass = computed(() =>
+  isPro.value ? 'text-fuchsia-600 dark:text-fuchsia-400' : 'text-emerald-600 dark:text-emerald-400',
+)
+
+const productTitle = computed(() => getLocalizedText(product.value?.title) || 'ChatGPT 通行证卡密')
+const productShortDesc = computed(() => getLocalizedText(product.value?.description) || '')
+
+usePageSeo({
+  title: () => productTitle.value,
+  canonicalPath: () => route.path,
 })
 
-const selectedSku = computed(() => {
-  if (selectedSkuId.value <= 0) return null
-  return activeSkus.value.find((sku: any) => normalizeSkuId(sku?.id) === selectedSkuId.value) || null
+const sanitizedContentHtml = computed(() => {
+  const raw = getLocalizedText(product.value?.content)
+  if (!raw || !raw.trim()) return ''
+  return DOMPurify.sanitize(raw)
 })
 
-// 会员价相关
-const userMemberLevelId = computed(() => {
-  return Number(userAuthStore.user?.member_level_id || 0)
+const activeSkus = computed<any[]>(() => {
+  const skus = product.value?.skus
+  if (!Array.isArray(skus)) return []
+  return skus.filter((s: any) => s && s.is_active !== false)
 })
 
-const currentMemberDiscountRate = computed(() => {
-  if (!userMemberLevelId.value) return 0
-  const level = userProfileStore.memberLevels.find((item: any) => Number(item?.id || 0) === userMemberLevelId.value)
-  return Number(level?.discount_rate || 0)
+const currentSku = computed(() => {
+  if (!activeSkus.value.length) return null
+  return activeSkus.value.find((s) => Number(s.id) === Number(selectedSkuId.value)) || activeSkus.value[0]
 })
 
-const ensureMemberLevels = () => {
-  if (userMemberLevelId.value > 0 && userProfileStore.memberLevels.length === 0) {
-    void userProfileStore.loadMemberLevels()
+const formatSkuLabel = (sku: any) => buildSkuDisplayText(sku?.spec_values) || sku?.sku_code || '默认规格'
+
+const availableStock = computed(() => {
+  if (!product.value) return 0
+  if (product.value.is_sold_out) return 0
+  const sku = currentSku.value
+  const fulfillment = String(product.value.fulfillment_type || 'auto')
+  if (sku && fulfillment === 'auto' && sku.auto_stock_available !== undefined) {
+    return Math.max(0, Number(sku.auto_stock_available))
   }
-}
-
-const getMemberPriceForSku = (skuId: number, basePrice: any): number | null => {
-  const price = resolveMemberPriceAmount(product.value, skuId, basePrice, userMemberLevelId.value, currentMemberDiscountRate.value)
-  return price === null ? null : Number(price)
-}
-
-const selectedSkuMemberPrice = computed(() => {
-  if (!selectedSku.value) return null
-  const skuId = normalizeSkuId(selectedSku.value.id)
-  return getMemberPriceForSku(skuId, selectedSku.value.price_amount)
+  return resolveAvailableStock(product.value)
 })
 
-const hasMemberPrice = computed(() => {
-  if (!selectedSkuMemberPrice.value) return false
-  const basePrice = Number(selectedSku.value?.price_amount || 0)
-  return selectedSkuMemberPrice.value < basePrice
+const minQtyLimit = computed(() => {
+  const min = Number(product.value?.min_purchase_quantity || 1)
+  return min > 0 ? min : 1
 })
 
-const selectedSkuWholesalePrice = computed(() => {
-  if (!product.value || !selectedSku.value) return null
-  return resolveWholesalePriceAmount(product.value, selectedSku.value.price_amount, quantity.value)
+const maxQtyLimit = computed(() => {
+  const configuredMax = Number(product.value?.max_purchase_quantity || 0)
+  const stockCap = availableStock.value > 0 ? availableStock.value : 1
+  if (configuredMax > 0) return Math.max(1, Math.min(configuredMax, stockCap))
+  return Math.max(1, Math.min(20, stockCap))
 })
 
-const hasSelectedSkuWholesalePrice = computed(() => {
-  if (!selectedSku.value || !selectedSkuWholesalePrice.value) return false
-  const comparisonPrice = hasSkuPromotionPrice(selectedSku.value)
-    ? Number(getSkuPromotionPriceAmount(selectedSku.value))
-    : Number(selectedSku.value.price_amount || 0)
-  return Number(selectedSkuWholesalePrice.value) < comparisonPrice
+const baseSkuPriceNumber = computed(() => {
+  const raw = Number(currentSku.value?.price_amount ?? product.value?.price_amount ?? 0)
+  return Number.isFinite(raw) && raw > 0 ? raw : 0
 })
 
-const selectedSkuWholesaleMemberPrice = computed(() => {
-  if (!product.value || !selectedSku.value || !selectedSkuWholesalePrice.value) return null
-  const skuId = normalizeSkuId(selectedSku.value.id)
-  return getMemberPriceForSku(skuId, selectedSkuWholesalePrice.value)
+const proEffectiveBaseNumber = computed(() => {
+  if (baseSkuPriceNumber.value >= 10) return baseSkuPriceNumber.value
+  return PRO_FALLBACK_PRICE
 })
 
-const selectedSkuWholesaleFinalIsMember = computed(() => {
-  return hasSelectedSkuWholesalePrice.value && selectedSkuWholesaleMemberPrice.value !== null
+const proWechatPriceText = computed(() => {
+  const target = Math.max(1, proEffectiveBaseNumber.value - PRO_WECHAT_DISCOUNT)
+  return Number.isInteger(target) ? String(target) : target.toFixed(2)
 })
 
-const selectedSkuWholesaleFinalPrice = computed(() => {
-  if (!hasSelectedSkuWholesalePrice.value || selectedSkuWholesalePrice.value === null) return null
-  if (selectedSkuWholesaleMemberPrice.value !== null) return selectedSkuWholesaleMemberPrice.value
-  return selectedSkuWholesalePrice.value
+const wholesaleTiers = computed<Array<{ min_quantity: number; unit_price: string }>>(() => {
+  const list = product.value?.wholesale_prices
+  return Array.isArray(list) ? list : []
 })
 
-const selectedSkuPromotionPrice = computed(() => {
-  if (!selectedSku.value || !hasSkuPromotionPrice(selectedSku.value)) return null
-  return getSkuPromotionPriceAmount(selectedSku.value)
-})
-
-const selectedSkuPromotionMemberPrice = computed(() => {
-  if (!product.value || !selectedSku.value || selectedSkuPromotionPrice.value === null) return null
-  const skuId = normalizeSkuId(selectedSku.value.id)
-  return getMemberPriceForSku(skuId, selectedSkuPromotionPrice.value)
-})
-
-const selectedSkuPromotionFinalIsMember = computed(() => selectedSkuPromotionMemberPrice.value !== null)
-
-const selectedSkuPromotionFinalPrice = computed(() => {
-  if (selectedSkuPromotionPrice.value === null) return null
-  if (selectedSkuPromotionMemberPrice.value !== null) return selectedSkuPromotionMemberPrice.value
-  return selectedSkuPromotionPrice.value
-})
-
-const showSelectedSkuMemberBadge = computed(() => {
-  if (!selectedSku.value) return false
-  if (hasSelectedSkuWholesalePrice.value) return selectedSkuWholesaleFinalIsMember.value
-  if (hasSkuPromotionPrice(selectedSku.value)) return selectedSkuPromotionFinalIsMember.value
-  return hasMemberPrice.value
-})
-
-const formatWholesaleTier = (tier: any) => {
-  return t('products.wholesaleTier', {
-    count: Number(tier?.min_quantity || 0),
-    price: formatPrice(tier?.unit_price, siteCurrency.value),
-  })
-}
-
-const normalizeStockNumber = (value: unknown) => {
-  const numberValue = Number(value)
-  if (!Number.isFinite(numberValue)) return 0
-  return Math.max(Math.floor(numberValue), 0)
-}
-
-const normalizeManualStockTotal = (value: unknown) => {
-  const numberValue = Number(value)
-  if (!Number.isFinite(numberValue)) return 0
-  const integerValue = Math.floor(numberValue)
-  if (integerValue === -1) return -1
-  return Math.max(integerValue, 0)
-}
-
-const normalizeOptionalLimitNumber = (value: unknown) => {
-  const numberValue = Number(value)
-  if (!Number.isFinite(numberValue)) return null
-  const integerValue = Math.floor(numberValue)
-  if (integerValue <= 0) return null
-  return integerValue
-}
-
-const shouldEnforceSkuStock = (sku: any) => {
-  if (!sku) return false
-  if (product.value?.fulfillment_type === 'auto') return true
-  if (product.value?.fulfillment_type === 'upstream') return true
-  if (product.value?.fulfillment_type !== 'manual') return false
-  const total = normalizeManualStockTotal(sku?.manual_stock_total)
-  if (total === -1) return false
-  return true
-}
-
-const skuAvailableStock = (sku: any) => {
-  if (!shouldEnforceSkuStock(sku)) return null
-  if (product.value?.fulfillment_type === 'upstream') {
-    const upstreamStock = Number(sku?.upstream_stock ?? 0)
-    if (upstreamStock === -1) return null
-    return Math.max(upstreamStock, 0)
+const customPriceInvalidReason = computed(() => {
+  if (isPro.value || !useCustomPrice.value) return ''
+  const str = String(customPriceRaw.value ?? '').trim()
+  if (!str) return '请输入自定义单价'
+  const val = Number(str)
+  if (!Number.isFinite(val)) return '请输入有效金额数字'
+  if (Math.round(val * 100) !== val * 100 && !/^\d+(\.\d{1,2})?$/.test(str)) {
+    return '最多支持两位小数'
   }
-  if (product.value?.fulfillment_type === 'auto') {
-    const autoStock = Number(sku?.auto_stock_available ?? 0)
-    if (autoStock < 0) return null
-    return normalizeStockNumber(autoStock)
+  if (val < baseSkuPriceNumber.value) {
+    return `不能低于当前售价 ¥${baseSkuPriceNumber.value.toFixed(2)}`
   }
-  const total = normalizeManualStockTotal(sku?.manual_stock_total)
-  if (total === -1) return null
-  return total
-}
-
-const isSkuPurchasable = (sku: any) => {
-  const available = skuAvailableStock(sku)
-  if (available === null) return true
-  return available > 0
-}
-
-const skuStockText = (sku: any) => {
-  const available = skuAvailableStock(sku)
-  if (available === null) return t('productDetail.skuStockUnlimited')
-  if (available <= 0) return t('productDetail.skuStockOut')
-  return t('productDetail.skuStockRemaining', { count: available })
-}
-
-const skuStockBadgeClass = (sku: any) => {
-  const available = skuAvailableStock(sku)
-  if (available === null) return 'border-slate-200 text-slate-600 dark:border-slate-700 dark:text-slate-300'
-  if (available <= 0) return 'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-700 dark:bg-rose-950/30 dark:text-rose-300'
-  if (available <= 5) return 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-700 dark:bg-amber-950/30 dark:text-amber-300'
-  return 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-300'
-}
-
-const quantityEffectiveLimit = computed(() => {
-  const sku = selectedSku.value
-  const available = skuAvailableStock(sku)
-  const productLimit = normalizeOptionalLimitNumber(product.value?.max_purchase_quantity)
-  let limit: number | null = productLimit
-  if (available !== null) {
-    limit = limit === null ? available : Math.min(limit, available)
+  if (val > 10000) {
+    return '单张金额不能超过 ¥10,000'
   }
-  return limit
+  return ''
 })
 
-const quantityEffectiveMin = computed(() => {
-  const productMin = normalizeOptionalLimitNumber(product.value?.min_purchase_quantity)
-  return productMin && productMin > 0 ? productMin : 1
+const resolvedCustomUnitPrice = computed(() => {
+  if (isPro.value || !useCustomPrice.value || customPriceInvalidReason.value) return ''
+  return Number(customPriceRaw.value).toFixed(2)
 })
 
-const handleQuantityInput = (event: Event) => {
-  const val = parseInt((event.target as HTMLInputElement).value, 10)
-  const minimum = quantityEffectiveMin.value
-  if (isNaN(val) || val < minimum) {
-    quantity.value = minimum
-  } else if (quantityEffectiveLimit.value !== null && val > quantityEffectiveLimit.value) {
-    quantity.value = quantityEffectiveLimit.value
-  } else {
-    quantity.value = val
+const previewCurrency = computed(() => String(preview.value?.currency || siteCurrency.value || 'CNY'))
+
+const displayUnitPriceText = computed(() => {
+  if (resolvedCustomUnitPrice.value) {
+    return formatPrice(resolvedCustomUnitPrice.value, previewCurrency.value)
   }
+  return formatPrice(String(baseSkuPriceNumber.value.toFixed(2)), previewCurrency.value)
+})
+
+const memberOnlyBlocked = computed(() => {
+  const pt = String(product.value?.purchase_type || 'guest')
+  return pt === 'member' && !userAuthStore.isAuthenticated
+})
+
+const guestEmailValid = computed(() => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(guestEmail.value.trim()))
+
+// Captcha config
+const captchaConfig = computed(() => appStore.config?.captcha || null)
+const captchaProvider = computed(() => String(captchaConfig.value?.provider || 'none').toLowerCase())
+const guestCaptchaEnabled = computed(() => {
+  if (userAuthStore.isAuthenticated) return false
+  if (captchaProvider.value === 'none') return false
+  return Boolean(captchaConfig.value?.scenes?.guest_create_order)
+})
+const turnstileSiteKey = computed(() => String(captchaConfig.value?.turnstile?.site_key || ''))
+
+const getGuestCaptchaPayload = (): CaptchaPayload | undefined => {
+  if (!guestCaptchaEnabled.value) return undefined
+  if (captchaProvider.value === 'image') {
+    return {
+      captcha_id: guestCaptchaPayload.value.captcha_id || '',
+      captcha_code: guestCaptchaPayload.value.captcha_code || '',
+    }
+  }
+  if (captchaProvider.value === 'turnstile') {
+    return {
+      turnstile_token: guestTurnstileToken.value || '',
+    }
+  }
+  return undefined
 }
 
-const purchaseType = computed(() => product.value?.purchase_type || 'member')
-const requiresLogin = computed(() => purchaseType.value === 'member' && !userAuthStore.isAuthenticated)
-const requiresSKUSelection = computed(() => activeSkus.value.length > 1 && !selectedSku.value)
-const stockBelowMinPurchase = computed(() => {
-  const limit = quantityEffectiveLimit.value
-  if (limit === null) return false
-  return limit < quantityEffectiveMin.value
+// Coupon Draw Context
+const drawBuyer = computed(() => {
+  if (userAuthStore.isAuthenticated) {
+    return userAuthStore.user?.id ? `user:${userAuthStore.user.id}` : ''
+  }
+  if (!guestEmailValid.value || !guestPassword.value.trim()) return ''
+  return `guest:${guestEmail.value.trim().toLowerCase()}`
 })
-const canPurchase = computed(() => {
-  if (!product.value) return false
-  if (activeSkus.value.length === 0) return false
-  if (product.value.is_sold_out) return false
-  if (requiresSKUSelection.value) return false
-  if (product.value.stock_status === 'out_of_stock') return false
-  if (selectedSku.value && !isSkuPurchasable(selectedSku.value)) return false
-  if (stockBelowMinPurchase.value) return false
-  return true
-})
-const cannotPurchaseReason = computed(() => {
+
+const drawCart = computed(() => {
   if (!product.value) return ''
-  if (requiresLogin.value) return ''
-  if (requiresSKUSelection.value) return t('productDetail.skuRequired')
-  if (stockBelowMinPurchase.value) return t('productDetail.stockBelowMinPurchase', { count: quantityEffectiveMin.value })
-  if (canPurchase.value) return ''
-  return t('productDetail.stockUnavailable')
-})
-const categoryName = computed(() => {
-  const category = product.value?.category?.name
-  return category ? getLocalizedText(category) : ''
+  const skuKey = normalizeSkuId(currentSku.value?.id)
+  const priceTag = resolvedCustomUnitPrice.value || 'std'
+  return `${product.value.id}:${skuKey}:${quantity.value}:${priceTag}`
 })
 
-const images = computed(() => {
-  if (!product.value?.images) return []
-  let imageArray: string[] = []
-  if (Array.isArray(product.value.images)) {
-    imageArray = product.value.images
-  } else if (product.value.images.images && Array.isArray(product.value.images.images)) {
-    imageArray = product.value.images.images
+const couponDrawContext = computed(() =>
+  drawBuyer.value && drawCart.value ? JSON.stringify([drawBuyer.value, drawCart.value]) : '',
+)
+
+const currentDrawClaim = computed(() => {
+  if (useCustomPrice.value) return null
+  const claim = drawClaim.value
+  return claim?.buyer === drawBuyer.value && claim.cart === drawCart.value ? claim : null
+})
+
+const activeDrawToken = computed(() =>
+  !useCustomPrice.value && currentDrawClaim.value?.selected && !normalizedCouponCode.value
+    ? currentDrawClaim.value.token
+    : '',
+)
+
+const confirmedDrawDiscount = computed(() => {
+  const disc = preview.value?.discount_amount
+  if (!activeDrawToken.value || previewDrawToken.value !== activeDrawToken.value || !(Number(disc) > 0)) return ''
+  return formatPrice(String(disc), previewCurrency.value)
+})
+
+const canShowCouponDraw = computed(() =>
+  Boolean(
+    !useCustomPrice.value &&
+      checkoutId.value &&
+      couponDrawContext.value &&
+      previewDrawContext.value === couponDrawContext.value &&
+      preview.value?.coupon_draw_available,
+  ),
+)
+
+const buildItemsPayload = () => {
+  if (!product.value) return []
+  return [
+    {
+      product_id: Number(product.value.id),
+      sku_id: normalizeSkuId(currentSku.value?.id) || undefined,
+      quantity: quantity.value,
+      fulfillment_type: String(product.value.fulfillment_type || 'auto'),
+      custom_unit_price: resolvedCustomUnitPrice.value || undefined,
+    },
+  ]
+}
+
+const buildOrderPayload = () => ({
+  coupon_code: normalizedCouponCode.value || undefined,
+  coupon_draw_token: activeDrawToken.value || undefined,
+  checkout_id: checkoutId.value || undefined,
+  affiliate_code: getAffiliateCode() || undefined,
+  affiliate_visitor_key: getAffiliateVisitorKey() || undefined,
+  items: buildItemsPayload(),
+})
+
+// Wallet & Online Payment Math
+const walletBalanceCents = computed(() => amountToCents(walletBalance.value) || 0)
+const fallbackTotalCents = computed(() => {
+  const unit = resolvedCustomUnitPrice.value ? Number(resolvedCustomUnitPrice.value) : baseSkuPriceNumber.value
+  return Math.max(0, Math.round(unit * quantity.value * 100))
+})
+const previewTotalCents = computed(() => {
+  if (preview.value?.total_amount !== undefined && preview.value?.total_amount !== null) {
+    const c = amountToCents(String(preview.value.total_amount))
+    if (c !== null) return c
   }
-  return imageArray.map(img => getImageUrl(img))
+  return fallbackTotalCents.value
 })
 
-const skuDisplayText = (sku: any) => {
-  return buildSkuDisplayText({
-    skuCode: sku?.sku_code,
-    specValues: sku?.spec_values,
-    fallback: t('productDetail.skuFallback'),
-    locale: appStore.locale,
+const expectedWalletPaidCents = computed(() => {
+  if (!userAuthStore.isAuthenticated || !useBalance.value) return 0
+  return Math.min(walletBalanceCents.value, previewTotalCents.value)
+})
+
+const expectedOnlinePayCents = computed(() => Math.max(0, previewTotalCents.value - expectedWalletPaidCents.value))
+
+const requiresOnlineChannel = computed(() => {
+  if (!userAuthStore.isAuthenticated) return true
+  if (!useBalance.value) return true
+  return expectedOnlinePayCents.value > 0
+})
+
+const payableTotalDisplay = computed(() => formatPrice(centsToAmount(expectedOnlinePayCents.value), previewCurrency.value))
+
+const discountSummaryText = computed(() => {
+  const d = Number(preview.value?.discount_amount || 0)
+  const w = Number(preview.value?.wholesale_discount_amount || 0)
+  const totalOff = d + w
+  if (totalOff <= 0) return ''
+  return `已优惠 ${formatPrice(totalOff.toFixed(2), previewCurrency.value)}`
+})
+
+// Payment Channels Filtering
+const paymentChannels = computed(() => {
+  const rawList = userAuthStore.isAuthenticated
+    ? orderPaymentChannels.value
+    : appStore.config?.payment_channels
+  if (!Array.isArray(rawList)) return []
+
+  let filtered = rawList.filter((ch: any) => {
+    const providerType = String(ch?.provider_type || '').toLowerCase()
+    const channelType = String(ch?.channel_type || '').toLowerCase()
+    if (providerType === 'epay') {
+      return ['wechat', 'wxpay', 'alipay', 'qqpay'].includes(channelType)
+    }
+    return true
   })
+
+  const allowedIds = product.value?.payment_channel_ids
+  if (Array.isArray(allowedIds) && allowedIds.length > 0) {
+    const allowedSet = new Set(allowedIds.map(Number))
+    filtered = filtered.filter((ch: any) => allowedSet.has(Number(ch?.id)))
+  }
+  return filtered
+})
+
+const isChannelDisabledForAmount = (channel?: any) => {
+  if (!requiresOnlineChannel.value) return false
+  const target = expectedOnlinePayCents.value
+  if (target <= 0) return false
+  const minCents = amountToCents(String(channel?.min_amount ?? ''))
+  const maxCents = amountToCents(String(channel?.max_amount ?? ''))
+  const lessMin = minCents !== null && minCents > 0 && target < minCents
+  const overMax = maxCents !== null && maxCents > 0 && target > maxCents
+  if (!lessMin && !overMax) return false
+  return !channel?.hide_amount_out_range
 }
 
-const syncSelectedSku = () => {
-  const rows = activeSkus.value
-  if (rows.length === 0) {
-    selectedSkuId.value = 0
-    return
-  }
-  if (rows.length === 1) {
-    selectedSkuId.value = normalizeSkuId(rows[0]?.id)
-    return
-  }
-  if (rows.some((sku: any) => normalizeSkuId(sku?.id) === selectedSkuId.value)) {
-    return
-  }
-  const firstAvailable = rows.find((sku: any) => isSkuPurchasable(sku))
-  if (firstAvailable) {
-    selectedSkuId.value = normalizeSkuId(firstAvailable?.id)
-    return
-  }
-  selectedSkuId.value = normalizeSkuId(rows[0]?.id)
+const handleSelectChannel = (channel: any) => {
+  if (!channel || isChannelDisabledForAmount(channel)) return
+  selectedChannelId.value = Number(channel.id) || null
 }
 
-const selectedCartQuantity = () => {
-  if (!product.value || !selectedSku.value) return 0
-  const productId = Number(product.value.id || 0)
-  const skuId = normalizeSkuId(selectedSku.value?.id)
-  if (productId <= 0 || skuId <= 0) return 0
-  const matched = cartStore.items.find((item) => item.productId === productId && normalizeSkuId(item.skuId) === skuId)
-  return Number(matched?.quantity || 0)
+const channelIcon = (ch: any) => {
+  const ct = String(ch?.channel_type || ch?.name || '').toLowerCase()
+  if (ct.includes('ali') || ct.includes('支付宝')) return '💙'
+  if (ct.includes('wx') || ct.includes('wechat') || ct.includes('微信')) return '💚'
+  return '💳'
 }
 
-const addToCart = () => {
-  if (!product.value) return
-  if (!canPurchase.value) return
-  purchaseWarning.value = ''
-  if (requiresLogin.value) {
-    router.push(`/auth/login?redirect=${encodeURIComponent(route.fullPath)}`)
-    return
+const channelButtonClass = (ch: any) => {
+  const active = Number(selectedChannelId.value) === Number(ch?.id)
+  const ct = String(ch?.channel_type || ch?.name || '').toLowerCase()
+  if (active) {
+    if (ct.includes('wx') || ct.includes('wechat') || ct.includes('微信')) {
+      return 'border-emerald-500 bg-emerald-500/15 text-emerald-600 dark:text-emerald-300'
+    }
+    return 'border-sky-500 bg-sky-500/15 text-sky-600 dark:text-sky-300'
   }
-  const sku = selectedSku.value
-  const available = skuAvailableStock(sku)
-  const cartQty = selectedCartQuantity()
-  const nextQuantity = cartQty + quantity.value
-  const productLimit = normalizeOptionalLimitNumber(product.value?.max_purchase_quantity)
-  let effectiveLimit: number | null = productLimit
-  if (available !== null) {
-    effectiveLimit = effectiveLimit === null ? available : Math.min(effectiveLimit, available)
-  }
-  if (effectiveLimit !== null && nextQuantity > effectiveLimit) {
-    if (available !== null && effectiveLimit === available && (productLimit === null || available <= productLimit)) {
-      purchaseWarning.value = available > 0
-        ? (cartQty > 0
-            ? t('productDetail.addCartStockExceededWithCart', { count: available, cartCount: cartQty })
-            : t('productDetail.addCartStockExceeded', { count: available }))
-        : t('productDetail.stockUnavailable')
+  return 'theme-border theme-surface-soft theme-text-secondary hover:border-violet-500/50'
+}
+
+// Auto-pick first valid payment channel
+watch(
+  paymentChannels,
+  (list) => {
+    if (!list.length) {
+      selectedChannelId.value = null
       return
     }
-    purchaseWarning.value = cartQty > 0
-      ? t('productDetail.addCartLimitExceededWithCart', { count: effectiveLimit, cartCount: cartQty })
-      : t('productDetail.addCartLimitExceeded', { count: effectiveLimit })
-    return
-  }
-  cartStore.addItem({
-    productId: product.value.id,
-    skuId: normalizeSkuId(sku?.id),
-    skuCode: String(sku?.sku_code || ''),
-    skuSpecValues: (sku?.spec_values && typeof sku.spec_values === 'object') ? sku.spec_values : undefined,
-    skuManualStockTotal: normalizeManualStockTotal(sku?.manual_stock_total),
-    skuManualStockLocked: normalizeStockNumber(sku?.manual_stock_locked),
-    skuManualStockSold: normalizeStockNumber(sku?.manual_stock_sold),
-    skuAutoStockAvailable: normalizeStockNumber(sku?.auto_stock_available),
-    skuUpstreamStock: normalizeManualStockTotal(sku?.upstream_stock),
-    skuStockEnforced: shouldEnforceSkuStock(sku),
-    slug: product.value.slug,
-    title: product.value.title,
-    priceAmount: String(sku?.price_amount || product.value.price_amount || '0.00'),
-    wholesalePrices: Array.isArray(product.value.wholesale_prices) ? product.value.wholesale_prices : undefined,
-    image: images.value[0],
-    minPurchaseQuantity: normalizeOptionalLimitNumber(product.value.min_purchase_quantity) ?? undefined,
-    maxPurchaseQuantity: normalizeOptionalLimitNumber(product.value.max_purchase_quantity) ?? undefined,
-    purchaseType: product.value.purchase_type,
-    fulfillmentType: product.value.fulfillment_type,
-    manualFormSchema: product.value.manual_form_schema || {},
-    paymentChannelIds: Array.isArray(product.value.payment_channel_ids) && product.value.payment_channel_ids.length > 0 ? product.value.payment_channel_ids : undefined,
-    quantity: quantity.value,
-  }, quantity.value)
-  toast.success(t('toast.addedToCart'))
+    const existing = list.find((c: any) => Number(c?.id) === Number(selectedChannelId.value))
+    if (!existing || isChannelDisabledForAmount(existing)) {
+      const firstValid = list.find((c: any) => !isChannelDisabledForAmount(c))
+      selectedChannelId.value = firstValid ? Number(firstValid.id) : null
+    }
+  },
+  { immediate: true, deep: true },
+)
+
+const selectDrawnCoupon = (selected: boolean) => {
+  const claim = currentDrawClaim.value
+  if (!claim) return
+  if (selected) couponCode.value = ''
+  drawError.value = ''
+  saveClaim({ ...claim, selected })
 }
 
-const buyNow = () => {
-  purchaseWarning.value = ''
-  if (!canPurchase.value) return
-  if (!product.value) return
-  if (requiresLogin.value) {
-    router.push(`/auth/login?redirect=${encodeURIComponent(route.fullPath)}`)
+const expireDrawClaim = (token: string) => {
+  if (drawClaim.value?.token !== token) return
+  if (currentDrawClaim.value) drawError.value = '抽奖立减券已过期，请重新抽取'
+  couponDrawDialog.value?.close()
+  saveClaim(null)
+}
+
+const loadMemberPaymentChannels = async () => {
+  if (!userAuthStore.isAuthenticated || !requiresOnlineChannel.value || !product.value || !preview.value) {
+    orderPaymentChannels.value = []
+    return
+  }
+  const reqId = ++orderPaymentChannelsReqId.value
+  try {
+    const res = await userOrderAPI.getPaymentChannels({
+      amount: centsToAmount(expectedOnlinePayCents.value),
+      items: buildItemsPayload(),
+    })
+    if (reqId !== orderPaymentChannelsReqId.value) return
+    orderPaymentChannels.value = Array.isArray(res.data?.data) ? res.data.data : []
+  } catch {
+    if (reqId !== orderPaymentChannelsReqId.value) return
+    orderPaymentChannels.value = Array.isArray(preview.value?.payment_channels) ? preview.value.payment_channels : []
+  }
+}
+
+const debouncedLoadChannels = debounceAsync(loadMemberPaymentChannels, 200)
+
+const loadPreview = async () => {
+  const reqId = ++previewRequestId.value
+  const drawCtx = couponDrawContext.value
+  const drawTok = activeDrawToken.value
+
+  if (
+    !product.value ||
+    availableStock.value <= 0 ||
+    Boolean(customPriceInvalidReason.value) ||
+    (!userAuthStore.isAuthenticated && !drawCtx)
+  ) {
+    preview.value = null
+    previewDrawContext.value = ''
+    previewDrawToken.value = ''
+    previewError.value = ''
+    previewLoading.value = false
     return
   }
 
-  const sku = selectedSku.value
-  const available = skuAvailableStock(sku)
-  const productLimit = normalizeOptionalLimitNumber(product.value?.max_purchase_quantity)
-  let limit: number | null = productLimit
-  if (available !== null) {
-    limit = limit === null ? available : Math.min(limit, available)
+  previewLoading.value = true
+  previewError.value = ''
+
+  try {
+    const payload = buildOrderPayload()
+    const res = userAuthStore.isAuthenticated
+      ? await userOrderAPI.preview(payload)
+      : await guestOrderAPI.preview({
+          ...payload,
+          email: guestEmail.value.trim(),
+          order_password: guestPassword.value,
+        })
+    if (reqId !== previewRequestId.value) return
+    preview.value = res.data?.data
+    previewDrawContext.value = drawCtx
+    previewDrawToken.value = drawTok
+    if (userAuthStore.isAuthenticated) {
+      debouncedLoadChannels()
+    }
+  } catch (err: any) {
+    if (reqId !== previewRequestId.value) return
+    preview.value = null
+    previewDrawContext.value = ''
+    previewDrawToken.value = ''
+    if (drawTok && err?.statusCode === 410) {
+      expireDrawClaim(drawTok)
+      return
+    }
+    previewError.value = err?.message || ''
+  } finally {
+    if (reqId === previewRequestId.value) {
+      previewLoading.value = false
+    }
   }
-  if (limit !== null && quantity.value > limit) {
-    purchaseWarning.value = available !== null && limit === available
-      ? (available > 0 ? t('productDetail.addCartStockExceeded', { count: available }) : t('productDetail.stockUnavailable'))
-      : t('productDetail.addCartLimitExceeded', { count: limit })
+}
+
+const debouncedLoadPreview = debounceAsync(loadPreview, 280)
+
+const loadPreviewNow = async () => {
+  debouncedLoadPreview.cancel()
+  debouncedLoadChannels.cancel()
+  await loadPreview()
+}
+
+const handleCouponDraw = async () => {
+  if (drawingCoupon.value || submitting.value || !canShowCouponDraw.value || currentDrawClaim.value) return
+  const ctx = couponDrawContext.value
+  const buyer = drawBuyer.value
+  const cart = drawCart.value
+  const id = checkoutId.value
+  const payload = { checkout_id: id, items: buildItemsPayload() }
+
+  drawingCoupon.value = true
+  drawError.value = ''
+  try {
+    const res = userAuthStore.isAuthenticated
+      ? await userOrderAPI.claimCouponDraw(payload)
+      : await guestOrderAPI.claimCouponDraw({
+          ...payload,
+          email: guestEmail.value.trim(),
+          order_password: guestPassword.value,
+        })
+    if (viewUnmounted || ctx !== couponDrawContext.value || id !== checkoutId.value) return
+    const claim = res.data?.data as CouponDrawClaim | undefined
+    if (!claim?.token || !(Number(claim.amount) > 0) || !(Date.parse(claim.expires_at) > Date.now())) {
+      drawError.value = '暂未抽中可用立减券，可直接下单'
+      return
+    }
+    couponCode.value = ''
+    showManualCouponInput.value = false
+    saveClaim({ ...claim, buyer, cart, selected: true })
+    await nextTick()
+    await loadPreviewNow()
+    if (previewDrawToken.value === claim.token && confirmedDrawDiscount.value) {
+      couponDrawDialog.value?.showModal()
+    }
+  } catch (err: any) {
+    if (viewUnmounted || ctx !== couponDrawContext.value || id !== checkoutId.value) return
+    drawError.value = err?.message || '抽奖暂不可用，请直接下单'
+    debouncedLoadPreview()
+  } finally {
+    drawingCoupon.value = false
+  }
+}
+
+const changeQuantity = (delta: number) => {
+  const next = quantity.value + delta
+  quantity.value = Math.max(minQtyLimit.value, Math.min(maxQtyLimit.value, next))
+}
+
+const copyWechat = async () => {
+  try {
+    await copyText(wechatId)
+    wxCopied.value = true
+    setTimeout(() => {
+      wxCopied.value = false
+    }, 2000)
+  } catch {
+    // ignore
+  }
+}
+
+const handleSubmitOrder = async () => {
+  error.value = ''
+  previewError.value = ''
+
+  if (availableStock.value <= 0) {
+    error.value = `当前自助库存已售罄，请添加站长微信 ${wechatId} 人工充值`
     return
   }
+  if (customPriceInvalidReason.value) {
+    error.value = customPriceInvalidReason.value
+    return
+  }
+  if (!userAuthStore.isAuthenticated) {
+    if (!guestEmail.value.trim() || !guestEmailValid.value) {
+      error.value = '请填写正确的接收邮箱'
+      return
+    }
+    if (!guestPassword.value.trim()) {
+      error.value = '请设置查单密码（用于后续找回卡密）'
+      return
+    }
+  }
+  if (requiresOnlineChannel.value && !selectedChannelId.value) {
+    error.value = '请选择一种支付方式'
+    return
+  }
+  if (guestCaptchaEnabled.value) {
+    if (captchaProvider.value === 'image' && !guestCaptchaPayload.value.captcha_code?.trim()) {
+      error.value = '请输入图片验证码'
+      return
+    }
+    if (captchaProvider.value === 'turnstile' && !guestTurnstileToken.value.trim()) {
+      error.value = '请先完成人机安全验证'
+      return
+    }
+  }
 
-  buyNowStore.setItem({
-    productId: product.value.id,
-    skuId: normalizeSkuId(sku?.id),
-    skuCode: String(sku?.sku_code || ''),
-    skuSpecValues: (sku?.spec_values && typeof sku.spec_values === 'object') ? sku.spec_values : undefined,
-    skuManualStockTotal: normalizeManualStockTotal(sku?.manual_stock_total),
-    skuManualStockLocked: normalizeStockNumber(sku?.manual_stock_locked),
-    skuManualStockSold: normalizeStockNumber(sku?.manual_stock_sold),
-    skuAutoStockAvailable: normalizeStockNumber(sku?.auto_stock_available),
-    skuUpstreamStock: normalizeManualStockTotal(sku?.upstream_stock),
-    skuStockEnforced: shouldEnforceSkuStock(sku),
-    slug: product.value.slug,
-    title: product.value.title,
-    priceAmount: String(sku?.price_amount || product.value.price_amount || '0.00'),
-    wholesalePrices: Array.isArray(product.value.wholesale_prices) ? product.value.wholesale_prices : undefined,
-    image: images.value[0],
-    minPurchaseQuantity: normalizeOptionalLimitNumber(product.value.min_purchase_quantity) ?? undefined,
-    maxPurchaseQuantity: normalizeOptionalLimitNumber(product.value.max_purchase_quantity) ?? undefined,
-    purchaseType: product.value.purchase_type,
-    fulfillmentType: product.value.fulfillment_type,
-    manualFormSchema: product.value.manual_form_schema || {},
-    paymentChannelIds: Array.isArray(product.value.payment_channel_ids) && product.value.payment_channel_ids.length > 0 ? product.value.payment_channel_ids : undefined,
-    quantity: quantity.value,
-  })
-  router.push('/checkout?mode=buynow')
+  submitting.value = true
+  const drawTok = activeDrawToken.value
+  try {
+    await loadPreviewNow()
+    if (drawTok && activeDrawToken.value !== drawTok) {
+      error.value = '抽奖立减券已过期，请重新确认金额后再提交'
+      return
+    }
+    if (previewError.value) {
+      error.value = previewError.value
+      return
+    }
+
+    const payload = {
+      ...buildOrderPayload(),
+      channel_id: requiresOnlineChannel.value ? selectedChannelId.value || undefined : undefined,
+      use_balance: useBalance.value,
+    }
+
+    let responseData: any
+    if (userAuthStore.isAuthenticated) {
+      const res = await userOrderAPI.createAndPay(payload)
+      responseData = res.data?.data
+    } else {
+      const res = await guestOrderAPI.createAndPay({
+        ...payload,
+        email: guestEmail.value.trim(),
+        order_password: guestPassword.value,
+        captcha_payload: getGuestCaptchaPayload(),
+      })
+      try {
+        localStorage.setItem(
+          'guest_order_auth',
+          JSON.stringify({
+            email: guestEmail.value.trim(),
+            order_password: guestPassword.value,
+          }),
+        )
+      } catch {
+        // ignore storage quota errors
+      }
+      responseData = res.data?.data
+    }
+
+    if (!responseData?.order_no) {
+      throw new Error('创建订单失败，请稍后重试')
+    }
+
+    resetCheckoutId()
+    const query = userAuthStore.isAuthenticated
+      ? `order_no=${encodeURIComponent(responseData.order_no)}`
+      : `guest=1&order_no=${encodeURIComponent(responseData.order_no)}`
+    router.push(`/pay?${query}`)
+  } catch (err: any) {
+    if (drawTok && err?.statusCode === 410) {
+      expireDrawClaim(drawTok)
+    }
+    error.value = err?.message || '下单失败，请检查填写信息后重试'
+    if (guestCaptchaEnabled.value && captchaProvider.value === 'image') {
+      guestImageCaptchaRef.value?.refresh()
+    }
+    if (guestCaptchaEnabled.value && captchaProvider.value === 'turnstile') {
+      guestTurnstileRef.value?.reset()
+      guestTurnstileToken.value = ''
+    }
+  } finally {
+    submitting.value = false
+  }
 }
 
-// Mobile bar price display computed properties
-const mobileBarShowMemberPrice = computed(() => {
-  if (!selectedSku.value) return false
-  if (hasSelectedSkuWholesalePrice.value) return selectedSkuWholesaleFinalIsMember.value
-  if (hasSkuPromotionPrice(selectedSku.value)) return selectedSkuPromotionFinalIsMember.value
-  return hasMemberPrice.value
-})
-const mobileBarMemberPriceDisplay = computed(() => {
-  if (hasSelectedSkuWholesalePrice.value && selectedSkuWholesaleFinalIsMember.value) {
-    return formatPrice(selectedSkuWholesaleFinalPrice.value, siteCurrency.value)
-  }
-  if (selectedSku.value && hasSkuPromotionPrice(selectedSku.value) && selectedSkuPromotionFinalIsMember.value) {
-    return formatPrice(selectedSkuPromotionFinalPrice.value, siteCurrency.value)
-  }
-  if (!selectedSkuMemberPrice.value) return ''
-  return formatPrice(selectedSkuMemberPrice.value, siteCurrency.value)
-})
-const mobileBarShowSkuPromotionPrice = computed(() => {
-  if (mobileBarShowMemberPrice.value) return false
-  if (hasSelectedSkuWholesalePrice.value) return false
-  return !!selectedSku.value && hasSkuPromotionPrice(selectedSku.value)
-})
-const mobileBarSkuPromotionPriceDisplay = computed(() => {
-  if (!selectedSku.value) return ''
-  return formatPrice(getSkuPromotionPriceAmount(selectedSku.value), siteCurrency.value)
-})
-const mobileBarShowSkuPrice = computed(() => {
-  if (mobileBarShowMemberPrice.value || mobileBarShowSkuPromotionPrice.value) return false
-  return !!selectedSku.value
-})
-const mobileBarSkuPriceDisplay = computed(() => {
-  if (!selectedSku.value) return ''
-  return formatPrice(selectedSku.value.price_amount, siteCurrency.value)
-})
-const mobileBarShowProductPromotionPrice = computed(() => {
-  if (selectedSku.value) return false
-  return product.value ? hasPromotionPrice(product.value) : false
-})
-const mobileBarProductPromotionPriceDisplay = computed(() => {
-  if (!product.value) return ''
-  return formatPrice(getPromotionPriceAmount(product.value), siteCurrency.value)
-})
-const mobileBarProductPriceDisplay = computed(() => {
-  if (!product.value) return ''
-  return formatPrice(product.value.price_amount, siteCurrency.value)
-})
+watch(
+  () => [
+    selectedSkuId.value,
+    quantity.value,
+    useCustomPrice.value,
+    resolvedCustomUnitPrice.value,
+    normalizedCouponCode.value,
+    guestEmail.value,
+    guestPassword.value,
+    userAuthStore.isAuthenticated,
+    activeDrawToken.value,
+  ],
+  () => {
+    error.value = ''
+    debouncedLoadPreview()
+  },
+)
 
-const goLogin = () => {
-  router.push(`/auth/login?redirect=${encodeURIComponent(route.fullPath)}`)
-}
+watch(
+  () => drawClaim.value?.token,
+  (token) => {
+    window.clearTimeout(drawExpiryTimer)
+    if (!token || !drawClaim.value) return
+    drawExpiryTimer = window.setTimeout(
+      () => expireDrawClaim(token),
+      Math.max(0, Date.parse(drawClaim.value.expires_at) - Date.now()),
+    )
+  },
+  { immediate: true },
+)
 
-const loadProduct = async () => {
+const loadProductDetail = async () => {
+  const slug = String(route.params.slug || '').trim()
+  if (!slug) {
+    product.value = null
+    loading.value = false
+    return
+  }
   loading.value = true
   try {
-    const slug = route.params.slug as string
-    const response = await productAPI.detail(slug)
-    product.value = response.data.data || null
-    if (images.value.length > 0) {
-      currentImage.value = images.value[0] || ''
+    const [, res] = await Promise.all([appStore.loadConfig(), productAPI.detail(slug)])
+    product.value = res.data?.data || null
+    if (activeSkus.value.length > 0) {
+      selectedSkuId.value = Number(activeSkus.value[0].id)
     }
-    syncSelectedSku()
-    // Setup IntersectionObserver after product loads
-    await nextTick()
-    setupMobileBarObserver()
-  } catch (error) {
-    console.error('Failed to load product:', error)
+    quantity.value = minQtyLimit.value
+    const defaultCustom = Math.max(140, Math.ceil(baseSkuPriceNumber.value + 10))
+    customPriceRaw.value = defaultCustom
+  } catch (err) {
+    console.error('Failed to load product detail:', err)
     product.value = null
-    selectedSkuId.value = 0
   } finally {
     loading.value = false
   }
+  debouncedLoadPreview()
 }
 
-const setupMobileBarObserver = () => {
-  if (observer) observer.disconnect()
-  if (!purchaseActionsRef.value) return
-  observer = new IntersectionObserver(
-    (entries) => {
-      const entry = entries[0]
-      if (entry) {
-        showMobileBar.value = !entry.isIntersecting
-      }
-    },
-    { threshold: 0.1 }
-  )
-  observer.observe(purchaseActionsRef.value)
+const restoreSavedGuestAuth = () => {
+  try {
+    const saved = JSON.parse(localStorage.getItem('guest_order_auth') || 'null')
+    if (typeof saved?.email === 'string' && saved.email.trim()) {
+      guestEmail.value = saved.email.trim()
+    }
+    if (typeof saved?.order_password === 'string' && saved.order_password) {
+      guestPassword.value = saved.order_password
+    }
+  } catch {
+    // ignore
+  }
 }
 
-const debouncedLoadProduct = debounceAsync(loadProduct, 300)
-
-const canonicalUrl = computed(() => {
-  if (!product.value?.slug) return ''
-  const fromConfig = String(appStore.config?.brand?.site_url || '').trim().replace(/\/+$/, '')
-  const base = fromConfig || window.location.origin.replace(/\/+$/, '')
-  return `${base}/products/${product.value.slug}`
-})
-
-useHead({
-  title: () => product.value ? getLocalizedText(product.value.title) : '',
-  link: () => {
-    if (!canonicalUrl.value) return []
-    return [{ rel: 'canonical', href: canonicalUrl.value }]
-  },
-  meta: () => {
-    if (!product.value) return []
-    const seoMeta = product.value.seo_meta || {}
-    const seoKeywords = getLocalizedText(seoMeta.keywords) || (typeof seoMeta.keywords === 'string' ? seoMeta.keywords : '')
-    const seoDescription = getLocalizedText(seoMeta.description) || (typeof seoMeta.description === 'string' ? seoMeta.description : '')
-    const tags = []
-
-    if (seoKeywords) tags.push({ name: 'keywords', content: seoKeywords })
-    if (seoDescription) tags.push({ name: 'description', content: seoDescription })
-
-    tags.push({ property: 'og:type', content: 'product' })
-    if (product.value.title) {
-      tags.push({ property: 'og:title', content: getLocalizedText(product.value.title) })
-    }
-    if (seoDescription) {
-      tags.push({ property: 'og:description', content: seoDescription })
-    }
-    if (images.value && images.value.length > 0) {
-      tags.push({ property: 'og:image', content: images.value[0] })
-    }
-    if (canonicalUrl.value) {
-      tags.push({ property: 'og:url', content: canonicalUrl.value })
-    }
-
-    tags.push({ name: 'twitter:card', content: 'summary_large_image' })
-    if (product.value.title) {
-      tags.push({ name: 'twitter:title', content: getLocalizedText(product.value.title) })
-    }
-    if (seoDescription) {
-      tags.push({ name: 'twitter:description', content: seoDescription })
-    }
-    if (images.value && images.value.length > 0) {
-      tags.push({ name: 'twitter:image', content: images.value[0] })
-    }
-
-    return tags
-  },
-  script: () => {
-    if (!product.value) return []
-    const title = getLocalizedText(product.value.title)
-    const seoMeta = product.value.seo_meta || {}
-    const description = getLocalizedText(seoMeta.description) || (typeof seoMeta.description === 'string' ? seoMeta.description : '')
-    const priceAmount = product.value.price_amount || '0'
-    const currency = siteCurrency.value || 'CNY'
-
-    const jsonLd: Record<string, any> = {
-      '@context': 'https://schema.org',
-      '@type': 'Product',
-      name: title,
-      url: canonicalUrl.value || window.location.href,
-      offers: {
-        '@type': 'Offer',
-        price: priceAmount,
-        priceCurrency: currency,
-        availability: product.value.stock_status === 'out_of_stock'
-          ? 'https://schema.org/OutOfStock'
-          : 'https://schema.org/InStock',
-      },
-    }
-    if (description) jsonLd.description = description
-    if (images.value.length > 0) jsonLd.image = images.value
-    if (product.value.category?.name) {
-      jsonLd.category = getLocalizedText(product.value.category.name)
-    }
-
-    return [{
-      type: 'application/ld+json',
-      innerHTML: JSON.stringify(jsonLd),
-    }]
-  },
-})
-
-onMounted(() => {
-  loadProduct()
-  ensureMemberLevels()
-})
-
-watch(userMemberLevelId, () => {
-  ensureMemberLevels()
-})
+const loadWallet = async () => {
+  if (!userAuthStore.isAuthenticated) return
+  try {
+    const res = await walletAPI.account()
+    walletBalance.value = String(res.data?.data?.balance || '0')
+  } catch {
+    walletBalance.value = '0'
+  }
+}
 
 watch(
-  () => selectedSkuId.value,
+  () => route.params.slug,
   () => {
-    purchaseWarning.value = ''
-    quantity.value = quantityEffectiveMin.value
-  }
+    loadProductDetail()
+  },
 )
 
-watch(quantityEffectiveMin, (minimum) => {
-  if (minimum > quantity.value) {
-    quantity.value = minimum
-  }
-})
-
-watch(quantityEffectiveLimit, (limit) => {
-  if (limit !== null && quantity.value > limit) {
-    quantity.value = Math.max(quantityEffectiveMin.value, limit)
-  }
+onMounted(async () => {
+  restoreSavedGuestAuth()
+  await Promise.all([loadProductDetail(), loadWallet()])
 })
 
 onUnmounted(() => {
-  debouncedLoadProduct.cancel()
-  if (observer) {
-    observer.disconnect()
-    observer = null
-  }
+  viewUnmounted = true
+  previewRequestId.value += 1
+  window.clearTimeout(drawExpiryTimer)
+  debouncedLoadPreview.cancel()
+  debouncedLoadChannels.cancel()
 })
 </script>

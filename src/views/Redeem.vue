@@ -11,7 +11,15 @@ const code = ref('')
 const refreshing = ref(true)
 const refreshFailed = ref(false)
 const rules = computed(() => getCardRedeemRules(appStore.config?.card_redeem_rules))
-const matchedRule = computed(() => matchCardRedeemRule(code.value, rules.value))
+const matchedRule = computed(() => {
+  const direct = matchCardRedeemRule(code.value, rules.value)
+  if (direct) return direct
+  const trimmed = code.value.trim().toUpperCase()
+  if (trimmed.startsWith('0')) {
+    return rules.value.find((r) => r.prefix.toUpperCase() === 'ZERO' || r.prefix === '0')
+  }
+  return undefined
+})
 
 usePageSeo({ title: () => t('nav.cardRedeem'), canonicalPath: () => '/redeem' })
 

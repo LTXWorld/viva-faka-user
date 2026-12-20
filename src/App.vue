@@ -1,7 +1,7 @@
 <template>
   <div id="app" class="min-h-screen theme-page flex flex-col">
     <Navbar />
-    <main class="flex-1 pb-14 lg:pb-0">
+    <main class="flex-1">
       <ErrorBoundary>
         <RouterView v-slot="{ Component }">
           <Transition name="page-fade" mode="out-in">
@@ -15,7 +15,6 @@
     <Toast />
     <ConfirmDialog />
     <BackToTop />
-    <MobileBottomNav />
   </div>
 </template>
 
@@ -28,16 +27,14 @@ import Toast from './components/Toast.vue'
 import ConfirmDialog from './components/ConfirmDialog.vue'
 import ErrorBoundary from './components/ErrorBoundary.vue'
 import BackToTop from './components/BackToTop.vue'
-import MobileBottomNav from './components/MobileBottomNav.vue'
 
-// config 由 router.beforeEach 统一加载，无需在此重复调用
 const appStore = useAppStore()
 </script>
 
 <style>
 .page-fade-enter-active,
 .page-fade-leave-active {
-  transition: opacity 200ms ease;
+  transition: opacity 180ms ease;
 }
 
 .page-fade-enter-from,

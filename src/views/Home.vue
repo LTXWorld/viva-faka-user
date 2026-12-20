@@ -1,552 +1,346 @@
 <template>
-  <div class="home-page min-h-screen theme-page">
+  <div class="min-h-[calc(100vh-8rem)] theme-page pt-24 pb-14 px-4 sm:px-6 flex flex-col justify-center">
+    <div class="max-w-5xl w-full mx-auto space-y-8">
+      <!-- Top Vibrant Badges + Direct Headline -->
+      <div class="text-center space-y-3 max-w-2xl mx-auto">
+        <div class="inline-flex flex-wrap items-center justify-center gap-2 text-xs font-bold">
+          <span
+            class="px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 inline-flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            30 秒全自动发卡
+          </span>
+          <span
+            class="px-3 py-1 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
+            🧾 支持开具报销发票
+          </span>
+          <span
+            class="px-3 py-1 rounded-full bg-fuchsia-500/15 text-fuchsia-600 dark:text-fuchsia-400 border border-fuchsia-500/30">
+            🎰 下单抽随机立减券
+          </span>
+        </div>
 
-    <!-- ==================== LIST MODE ==================== -->
-    <template v-if="templateMode === 'list'">
-      <!-- Hero Banner (shared with card mode) -->
-      <section v-if="showHeroSection" class="relative z-10 border-b theme-border pt-24 pb-10">
-        <div class="container mx-auto px-4">
-          <div class="relative overflow-hidden rounded-2xl border theme-panel"
-            @touchstart="onBannerTouchStart"
-            @touchend="onBannerTouchEnd">
-            <Transition name="banner-fade" mode="out-in">
-              <img v-if="!bannerLoading && heroImage" :src="heroImage" :key="heroImage" class="absolute inset-0 h-full w-full object-cover" />
-            </Transition>
-            <div class="absolute inset-0 bg-black/50"></div>
-            <div v-if="bannerLoading" class="relative flex min-h-[200px] flex-col justify-between p-5 sm:min-h-[240px] sm:p-6 md:min-h-[320px] md:p-10">
-              <div class="space-y-3">
-                <div class="h-5 w-24 theme-skeleton rounded-full" style="background: rgba(255,255,255,0.35)"></div>
-                <div class="h-8 max-w-3xl theme-skeleton rounded-xl md:h-10" style="background: rgba(255,255,255,0.35)"></div>
-                <div class="h-4 max-w-2xl theme-skeleton rounded-lg" style="background: rgba(255,255,255,0.3)"></div>
-              </div>
-            </div>
-            <div v-else class="relative flex min-h-[200px] flex-col justify-between p-5 sm:min-h-[240px] sm:p-6 md:min-h-[320px] md:p-10">
-              <div v-if="bannerCount > 1" class="mb-3 flex items-center justify-end gap-2">
-                <button type="button"
-                  class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/30 bg-black/20 text-white transition hover:bg-black/35 md:h-9 md:w-9"
-                  @click="handlePrevHeroBanner" :aria-label="t('common.previousBanner')">
-                  <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-                  </svg>
-                </button>
-                <button type="button"
-                  class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/30 bg-black/20 text-white transition hover:bg-black/35 md:h-9 md:w-9"
-                  @click="handleNextHeroBanner" :aria-label="t('common.nextBanner')">
-                  <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                  </svg>
-                </button>
-              </div>
-              <div class="space-y-2 sm:space-y-3">
-                <span class="theme-badge theme-badge-inverse gap-2 text-xs font-semibold uppercase tracking-wider">
-                  <span class="h-2 w-2 rounded-full bg-emerald-300"></span>
-                  {{ heroBadge }}
-                </span>
-                <h1 class="max-w-4xl text-xl font-semibold tracking-[-0.02em] text-white sm:text-2xl md:text-3xl">
-                  {{ heroTitle }}
-                </h1>
-                <p class="max-w-3xl text-xs leading-relaxed text-gray-100 sm:text-sm">
-                  {{ heroSubtitle }}
-                </p>
-              </div>
-              <div v-if="bannerCount > 1" class="mt-4 flex items-center gap-2">
-                <button v-for="(_, bIdx) in banners" :key="`list-dot-${bIdx}`" type="button"
-                  class="h-2 rounded-full transition-all"
-                  :class="bIdx === currentBannerIndex ? 'w-6 bg-white' : 'w-2 bg-white/45 hover:bg-white/70'"
-                  @click="selectHeroBanner(bIdx)"></button>
-              </div>
-            </div>
+        <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight theme-text-primary pt-1">
+          今天需要充哪一款？
+        </h1>
+        <p class="text-xs sm:text-sm theme-text-muted">
+          免注册填邮箱即买 · 支持原号无损直充 · 点击下方卡片直接进入购买
+        </p>
+      </div>
+
+      <!-- Loading Skeleton -->
+      <div v-if="loading" class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
+        <div v-for="n in 2" :key="n" class="rounded-3xl border theme-border theme-panel p-7 h-80 animate-pulse space-y-5">
+          <div class="h-6 w-40 rounded-full theme-skeleton"></div>
+          <div class="h-9 w-52 rounded-xl theme-skeleton"></div>
+          <div class="h-4 w-full rounded-lg theme-skeleton"></div>
+          <div class="space-y-2.5 pt-2">
+            <div class="h-4 w-4/5 rounded-lg theme-skeleton"></div>
+            <div class="h-4 w-3/4 rounded-lg theme-skeleton"></div>
+            <div class="h-4 w-2/3 rounded-lg theme-skeleton"></div>
           </div>
         </div>
-      </section>
+      </div>
 
-      <!-- Main: Left Categories + Right Product List -->
-      <section class="relative z-10 pb-6" :class="showHeroSection ? 'pt-6' : 'pt-24'">
-        <div class="container mx-auto px-4">
-          <div class="flex flex-col lg:flex-row gap-6">
+      <!-- TWO GIANT VIBRANT CHOICE CARDS -->
+      <div v-else class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
+        <!-- CARD 1: ChatGPT Plus (Emerald -> Cyan) -->
+        <article
+          role="button"
+          tabindex="0"
+          @click="handleSelectPlus"
+          @keydown.enter="handleSelectPlus"
+          class="group cursor-pointer relative rounded-3xl border-2 border-emerald-500/60 hover:border-emerald-400 theme-panel p-6 sm:p-8 flex flex-col justify-between gap-7 shadow-lg hover:shadow-emerald-500/15 transition-all overflow-hidden focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          <div
+            class="pointer-events-none absolute -top-20 -right-20 w-60 h-60 rounded-full bg-gradient-to-br from-emerald-400/25 to-cyan-500/20 blur-2xl group-hover:scale-110 transition-transform"></div>
 
-            <CategorySidebar
-              :categories="listCategoryGroups"
-              :selected-category="listSelectedCategory"
-              :expanded-parent-ids="listExpandedParentIds"
-              :show-drawer="listShowFilterDrawer"
-              compact
-              @select-category="listSelectCategory"
-              @toggle-parent="listToggleParentCategory"
-              @update:show-drawer="listShowFilterDrawer = $event"
-            />
-
-            <!-- Right: Product List -->
-            <main class="flex-1 min-w-0">
-              <!-- Search Bar -->
-              <div class="relative mb-4">
-                <div class="absolute inset-y-0 left-3.5 flex items-center pointer-events-none">
-                  <svg class="w-4 h-4 theme-text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                  </svg>
-                </div>
-                <input
-                  v-model="listSearchQuery"
-                  type="text"
-                  class="w-full h-10 pl-10 pr-10 rounded-xl border theme-panel text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 theme-text-primary placeholder:theme-text-muted transition-shadow"
-                  :placeholder="t('products.searchBoxPlaceholder')"
-                  @keydown.enter="listOnSearch"
-                />
-                <button
-                  v-if="listSearchQuery"
-                  type="button"
-                  class="absolute inset-y-0 right-3 flex items-center theme-text-muted hover:theme-text-primary transition-colors"
-                  @click="listClearSearch"
-                >
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                  </svg>
-                </button>
-              </div>
-
-              <!-- Loading Skeleton -->
-              <div v-if="listLoading" class="space-y-6">
-                <div v-for="i in 3" :key="i">
-                  <div class="flex items-center gap-2 mb-3 px-0.5">
-                    <div class="h-5 w-5 rounded theme-skeleton"></div>
-                    <div class="h-4 w-28 rounded theme-skeleton"></div>
-                  </div>
-                  <div class="space-y-2">
-                    <div v-for="j in 3" :key="j"
-                      class="theme-panel rounded-xl border flex items-center h-[72px]">
-                      <div class="w-14 h-14 m-2 rounded-lg theme-skeleton flex-shrink-0"></div>
-                      <div class="flex-1 px-3 py-2 space-y-2">
-                        <div class="h-3.5 w-1/3 rounded theme-skeleton"></div>
-                        <div class="h-3 w-1/4 rounded theme-skeleton"></div>
-                      </div>
-                      <div class="px-4 py-2">
-                        <div class="h-4 w-14 rounded theme-skeleton"></div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Grouped Product List -->
-              <div v-else-if="listProductGroups.length > 0" class="space-y-6">
-                <div v-for="group in listProductGroups" :key="group.categoryId ?? 'uncategorized'">
-                  <!-- Category Header -->
-                  <div class="flex items-center gap-2 mb-3 px-0.5">
-                    <span class="w-1 h-5 rounded-full theme-accent-stick flex-shrink-0"></span>
-                    <img v-if="group.categoryIcon" :src="getImageUrl(group.categoryIcon)"
-                      :alt="group.categoryName" loading="lazy" class="h-5 w-5 rounded object-cover flex-shrink-0" />
-                    <span class="text-sm font-semibold theme-text-primary truncate">{{ group.categoryName }}</span>
-                    <span class="text-xs theme-text-muted">({{ group.products.length }})</span>
-                  </div>
-                  <!-- Products in this category -->
-                  <div class="space-y-2">
-                    <ProductListItem
-                      v-for="(product, idx) in group.products"
-                      :key="product.id"
-                      :product="product"
-                      :index="idx"
-                      :animation-step="20"
-                      @click="goToProduct"
-                      @quick-buy="openQuickBuy"
-                    />
-                  </div>
-                </div>
-
-                <PaginationNav
-                  :current-page="listCurrentPage"
-                  :total-pages="listTotalPages"
-                  :loading="listLoading"
-                  compact
-                  @change-page="listChangePage"
-                />
-              </div>
-
-              <!-- Empty State -->
-              <div v-else class="text-center py-16 border theme-panel-soft rounded-2xl backdrop-blur-sm">
-                <svg class="w-16 h-16 mx-auto theme-text-muted mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-                    d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
-                </svg>
-                <p class="theme-text-muted text-lg">{{ t('products.empty') }}</p>
-              </div>
-            </main>
-          </div>
-        </div>
-      </section>
-    </template>
-
-    <!-- ==================== CARD MODE (default) ==================== -->
-    <template v-else>
-    <section v-if="showHeroSection" class="relative z-10 border-b theme-border pt-24 pb-10">
-      <div class="container mx-auto px-4">
-        <div class="relative overflow-hidden rounded-2xl border theme-panel"
-          @touchstart="onBannerTouchStart"
-          @touchend="onBannerTouchEnd">
-          <!-- Banner image with fade transition -->
-          <Transition name="banner-fade" mode="out-in">
-            <img v-if="!bannerLoading && heroImage" :src="heroImage" :key="heroImage" class="absolute inset-0 h-full w-full object-cover" />
-          </Transition>
-          <div class="absolute inset-0 bg-black/50"></div>
-
-            <div v-if="bannerLoading" class="relative flex min-h-[260px] flex-col justify-between p-5 sm:min-h-[320px] sm:p-6 md:min-h-[420px] md:p-12">
-            <div class="mb-4 flex items-center justify-end">
-              <span class="theme-badge theme-badge-inverse text-xs font-medium">
-                {{ t('common.loading') }}
+          <div class="relative space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <span
+                class="px-3 py-1 rounded-full bg-gradient-to-r from-emerald-500 to-cyan-500 text-white text-xs font-extrabold shadow-xs">
+                🔥 90% 玩家首选 · 性价比主力
+              </span>
+              <span
+                class="text-xs font-bold"
+                :class="plusStock > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-500'">
+                {{ plusStock > 0 ? `现货 ${plusStock} 张` : '暂时补货中' }}
               </span>
             </div>
 
-            <div class="space-y-4">
-              <div class="h-6 w-28 theme-skeleton rounded-full" style="background: rgba(255,255,255,0.35)"></div>
-              <div class="h-10 max-w-4xl theme-skeleton rounded-xl md:h-14" style="background: rgba(255,255,255,0.35)"></div>
-              <div class="h-5 max-w-3xl theme-skeleton rounded-lg" style="background: rgba(255,255,255,0.3)"></div>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-3 pt-6">
-              <div class="h-11 w-36 theme-skeleton rounded-lg" style="background: rgba(255,255,255,0.35)"></div>
-              <div class="h-11 w-28 theme-skeleton rounded-lg" style="background: rgba(255,255,255,0.25)"></div>
-            </div>
-          </div>
-
-          <div v-else class="relative flex min-h-[260px] flex-col justify-between p-5 sm:min-h-[320px] sm:p-6 md:min-h-[420px] md:p-12">
-            <div v-if="bannerCount > 1" class="mb-4 flex items-center justify-end gap-2">
-              <button
-                type="button"
-                class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/30 bg-black/20 text-white transition hover:bg-black/35 md:h-10 md:w-10"
-                @click="handlePrevHeroBanner"
-                :aria-label="t('common.previousBanner')"
-              >
-                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-                </svg>
-              </button>
-              <button
-                type="button"
-                class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/30 bg-black/20 text-white transition hover:bg-black/35 md:h-10 md:w-10"
-                @click="handleNextHeroBanner"
-                :aria-label="t('common.nextBanner')"
-              >
-                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                </svg>
-              </button>
-            </div>
-
-            <div class="space-y-3 sm:space-y-4">
-              <span class="theme-badge theme-badge-inverse gap-2 text-xs font-semibold uppercase tracking-wider">
-                <span class="h-2 w-2 rounded-full bg-emerald-300"></span>
-                {{ heroBadge }}
-              </span>
-              <h1 class="max-w-4xl text-2xl font-semibold tracking-[-0.02em] text-white sm:text-3xl md:text-[2.85rem]">
-                {{ heroTitle }}
-              </h1>
-              <p class="max-w-3xl text-xs leading-relaxed text-gray-100 sm:text-sm md:text-base">
-                {{ heroSubtitle }}
+            <div>
+              <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                OpenAI Standard Flagship
+              </div>
+              <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight theme-text-primary mt-0.5">
+                ChatGPT Plus
+              </h2>
+              <p class="text-xs sm:text-sm theme-text-secondary mt-1 leading-relaxed">
+                日常全能主力：满血解锁最新旗舰推理模型、Deep Research 深度研究、Codex 编程与高级语音多模态。
               </p>
             </div>
 
-            <div class="flex flex-wrap items-center gap-3 pt-5 sm:pt-6">
-              <button
-                type="button"
-                @click="goToHeroLink"
-                class="inline-flex min-h-[40px] items-center gap-2 rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-gray-900 transition hover:scale-105 sm:min-h-[44px] sm:px-5 sm:py-3"
-              >
-                {{ heroPrimaryButtonText }}
-                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                </svg>
-              </button>
-              <router-link
-                v-if="!hasHeroLink"
-                to="/products"
-                class="inline-flex min-h-[40px] items-center rounded-lg border border-white/30 px-4 py-2.5 text-sm font-medium text-white transition hover:border-white hover:bg-white/10 sm:min-h-[44px] sm:px-5 sm:py-3"
-              >
-                {{ t('home.featured.viewAll') }}
-              </router-link>
+            <ul class="space-y-2.5 text-xs sm:text-sm theme-text-primary pt-1">
+              <li class="flex items-center gap-2.5">
+                <span
+                  class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xs font-extrabold shrink-0">✓</span>
+                <span>原号无损续费直充，不丢历史对话记录</span>
+              </li>
+              <li class="flex items-center gap-2.5">
+                <span
+                  class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xs font-extrabold shrink-0">✓</span>
+                <span>支持自定义调高购买金额（方便按需报销开票）</span>
+              </li>
+              <li class="flex items-center gap-2.5">
+                <span
+                  class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xs font-extrabold shrink-0">✓</span>
+                <span>下单可抽本单随机立减券 · 30 秒自助核销到账</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="relative pt-5 border-t theme-border flex items-center justify-between gap-4">
+            <div class="flex items-baseline gap-1.5">
+              <span class="text-3xl sm:text-4xl font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums">
+                ¥{{ plusPriceDisplay }}
+              </span>
+              <span class="text-xs theme-text-muted font-semibold">起 / 月卡密</span>
+            </div>
+            <div
+              class="px-5 py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-white font-extrabold text-sm shadow-md shadow-emerald-500/25 group-hover:translate-x-0.5 transition-transform shrink-0">
+              选 Plus 立即购买 →
+            </div>
+          </div>
+        </article>
+
+        <!-- CARD 2: ChatGPT Pro (Violet -> Fuchsia -> Orange) -->
+        <article
+          role="button"
+          tabindex="0"
+          @click="handleSelectPro"
+          @keydown.enter="handleSelectPro"
+          class="group cursor-pointer relative rounded-3xl border-2 border-fuchsia-500/60 hover:border-fuchsia-400 theme-panel p-6 sm:p-8 flex flex-col justify-between gap-7 shadow-lg hover:shadow-fuchsia-500/15 transition-all overflow-hidden focus:outline-none focus:ring-2 focus:ring-fuchsia-500">
+          <div
+            class="pointer-events-none absolute -top-20 -right-20 w-60 h-60 rounded-full bg-gradient-to-br from-violet-500/25 via-fuchsia-500/25 to-orange-500/20 blur-2xl group-hover:scale-110 transition-transform"></div>
+
+          <div class="relative space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <span
+                class="px-3 py-1 rounded-full bg-gradient-to-r from-violet-600 via-fuchsia-600 to-orange-500 text-white text-xs font-extrabold shadow-xs">
+                👑 算力天花板 · 无限满血尊享
+              </span>
+              <span class="text-xs font-bold text-fuchsia-600 dark:text-fuchsia-400">
+                {{ proStock > 0 ? `现货 ${proStock} 张` : '微信人工直充在线' }}
+              </span>
             </div>
 
-            <div v-if="bannerCount > 1" class="mt-5 flex items-center gap-2">
-              <button
-                v-for="(_, index) in banners"
-                :key="`hero-dot-${index}`"
-                type="button"
-                class="h-2.5 rounded-full transition-all"
-                :class="index === currentBannerIndex ? 'w-7 bg-white' : 'w-2.5 bg-white/45 hover:bg-white/70'"
-                @click="selectHeroBanner(index)"
-                :aria-label="t('common.switchBanner', { n: index + 1 })"
-              ></button>
+            <div>
+              <div class="text-xs font-extrabold uppercase tracking-wider text-fuchsia-600 dark:text-fuchsia-400">
+                OpenAI Ultimate Tier
+              </div>
+              <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight theme-text-primary mt-0.5">
+                ChatGPT Pro
+              </h2>
+              <p class="text-xs sm:text-sm theme-text-secondary mt-1 leading-relaxed">
+                为重度科研、全天候 AI 编程与复杂工程而生：无限制满血推理算力、最高上下文窗口与 Pro 独占模型权限。
+              </p>
+            </div>
+
+            <ul class="space-y-2.5 text-xs sm:text-sm theme-text-primary pt-1">
+              <li class="flex items-center gap-2.5">
+                <span
+                  class="w-5 h-5 rounded-full bg-fuchsia-500/20 text-fuchsia-600 dark:text-fuchsia-400 flex items-center justify-center text-xs font-extrabold shrink-0">✓</span>
+                <span>¥{{ proPriceDisplay }} 网站全自助秒发卡密，24 小时无需等待</span>
+              </li>
+              <li class="flex items-center gap-2.5">
+                <span
+                  class="w-5 h-5 rounded-full bg-fuchsia-500/20 text-fuchsia-600 dark:text-fuchsia-400 flex items-center justify-center text-xs font-extrabold shrink-0">✓</span>
+                <span>
+                  或选微信私转特惠
+                  <strong class="text-fuchsia-600 dark:text-fuchsia-400">¥{{ proWechatPriceDisplay }}（立减 {{ proWechatDiscount }} 元）</strong>
+                  人工发卡
+                </span>
+              </li>
+              <li class="flex items-center gap-2.5">
+                <span
+                  class="w-5 h-5 rounded-full bg-fuchsia-500/20 text-fuchsia-600 dark:text-fuchsia-400 flex items-center justify-center text-xs font-extrabold shrink-0">✓</span>
+                <span>支持企业/团队报销开票 · 稳定正规渠道质保</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="relative pt-5 border-t theme-border flex items-center justify-between gap-4">
+            <div class="flex items-baseline gap-1.5 flex-wrap">
+              <span
+                class="text-3xl sm:text-4xl font-extrabold bg-gradient-to-r from-violet-600 via-fuchsia-500 to-orange-500 bg-clip-text text-transparent tabular-nums">
+                ¥{{ proPriceDisplay }}
+              </span>
+              <span class="text-xs text-fuchsia-600 dark:text-fuchsia-400 font-bold">
+                （微信转 ¥{{ proWechatPriceDisplay }}）
+              </span>
+            </div>
+            <div
+              class="px-5 py-3 rounded-2xl bg-gradient-to-r from-violet-600 via-fuchsia-600 to-orange-500 text-white font-extrabold text-sm shadow-md shadow-fuchsia-500/25 group-hover:translate-x-0.5 transition-transform shrink-0">
+              选 Pro 立即购买 →
             </div>
           </div>
-        </div>
+        </article>
       </div>
-    </section>
+    </div>
 
-    <section id="featured" class="relative z-10 pb-14" :class="showHeroSection ? 'pt-14' : 'pt-32 md:pt-36'">
-      <div class="container mx-auto px-4">
-        <div class="mb-8 flex items-end justify-between gap-4">
-          <div>
-            <h2 class="theme-section-heading text-3xl md:text-4xl">{{ t('home.featured.title') }}</h2>
-            <p class="mt-2 text-sm theme-text-secondary">{{ t('home.featured.description') }}</p>
+    <!-- Fallback Pro WeChat Modal (Only shown if backend has no Pro product configured at all) -->
+    <Teleport to="body">
+      <div
+        v-if="showProFallbackModal"
+        @click="showProFallbackModal = false"
+        class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div
+          @click.stop
+          class="w-full max-w-md rounded-3xl border-2 border-fuchsia-500/50 theme-panel p-6 space-y-4 shadow-2xl">
+          <div class="flex items-center justify-between border-b theme-border pb-3">
+            <h3 class="font-extrabold text-base theme-text-primary">👑 ChatGPT Pro 人工特惠直充</h3>
+            <button
+              type="button"
+              @click="showProFallbackModal = false"
+              class="px-2.5 py-1 rounded-lg border theme-border text-xs font-semibold">
+              关闭 ✕
+            </button>
           </div>
-          <router-link
-                v-if="!hasHeroLink"
-                to="/products"
-            class="text-sm font-semibold theme-link-muted"
-          >
-            {{ t('home.featured.viewAll') }}
-          </router-link>
-        </div>
-
-        <div v-if="products.length > 0" class="grid grid-cols-2 gap-3 md:gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-          <ProductCard
-            v-for="(product, idx) in products"
-            :key="product.id"
-            :product="product"
-            :index="idx"
-            :animation-step="60"
-            @click="goToProduct"
-            @quick-buy="openQuickBuy"
-          />
-        </div>
-        <div v-else class="rounded-2xl border border-dashed theme-border py-16 text-center theme-text-muted theme-slide-up">
-          <svg class="mx-auto h-16 w-16 mb-4 theme-text-muted opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
-          </svg>
-          {{ t('home.featured.empty') }}
-        </div>
-      </div>
-    </section>
-
-    <template v-if="latestSectionVisible">
-    <hr class="theme-section-divider mx-4 md:mx-auto md:max-w-6xl" />
-
-    <section class="relative z-10 py-12">
-      <div class="container mx-auto px-4">
-        <div class="mb-6 flex items-end justify-between gap-4">
-          <div>
-            <h2 class="theme-section-heading text-[1.7rem]">{{ t('home.latest.title') }}</h2>
-            <p class="mt-1 text-sm theme-text-secondary">{{ t('home.latest.description') }}</p>
-          </div>
-          <div class="flex items-center gap-3 text-sm">
-            <router-link v-if="blogEnabled" to="/blog" class="theme-link-muted">{{ t('nav.blog') }}</router-link>
-            <router-link v-if="noticeEnabled" to="/notice" class="theme-link-muted">{{ t('nav.notice') }}</router-link>
+          <p class="text-xs sm:text-sm theme-text-secondary leading-relaxed">
+            当前自助卡密正在补仓，请直接添加站长微信转账
+            <strong class="text-fuchsia-500">¥{{ proWechatPriceDisplay }}（已享立减 10 元优惠）</strong>，站长在线人工为您秒发卡密（支持开具发票）：
+          </p>
+          <div class="p-3.5 rounded-2xl border border-emerald-500/35 bg-emerald-500/10 flex items-center justify-between gap-3">
+            <div>
+              <div class="text-xs theme-text-muted">站长微信号</div>
+              <div class="font-mono font-extrabold text-base text-emerald-600 dark:text-emerald-400">{{ wechatId }}</div>
+            </div>
+            <button
+              type="button"
+              @click="copyWechat"
+              class="px-4 py-2 rounded-xl bg-emerald-500 text-white text-xs font-extrabold hover:opacity-95">
+              {{ wxCopied ? '已复制 ✓' : '复制微信号' }}
+            </button>
           </div>
         </div>
-
-        <div v-if="posts.length > 0" class="grid grid-cols-1 gap-5 md:grid-cols-3">
-          <article
-            v-for="post in posts"
-            :key="post.id"
-            class="cursor-pointer rounded-xl border theme-panel p-5 transition hover:shadow-md"
-            @click="goToPost(post.slug)"
-          >
-            <div class="mb-2 text-xs theme-text-muted">{{ formatDate(post.published_at) }}</div>
-            <h3 class="line-clamp-2 text-base font-semibold">{{ getLocalizedText(post.title) }}</h3>
-            <p class="mt-2 line-clamp-2 text-sm theme-text-secondary">{{ getLocalizedText(post.summary) }}</p>
-            <div class="mt-4 text-sm font-medium theme-link">{{ t('blog.readMore') }}</div>
-          </article>
-        </div>
-        <div v-else class="rounded-2xl border border-dashed theme-border py-12 text-center theme-text-muted">
-          {{ t('blog.empty') }}
-        </div>
       </div>
-    </section>
-    </template>
-    </template>
+    </Teleport>
 
-    <ProductQuickBuy
-      v-if="quickBuyProduct"
-      :product="quickBuyProduct"
-      :visible="quickBuyVisible"
-      @update:visible="quickBuyVisible = $event"
-    />
-
+    <!-- Admin Announcement Popup Compatibility -->
     <AnnouncementModal
       v-if="activeAnnouncement"
       :announcement="activeAnnouncement"
       :visible="announcementVisible"
-      @update:visible="announcementVisible = $event"
-    />
+      @update:visible="announcementVisible = $event" />
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { useI18n } from 'vue-i18n'
-import { postAPI, productAPI } from '../api'
-import { getImageUrl } from '../utils/image'
-import { useLocalized } from '../composables/useProduct'
-import { useBannerCarousel } from '../composables/useBannerCarousel'
-import { useProductList } from '../composables/useProductList'
-import { useProductListGroups } from '../composables/useProductListGroups'
-import { usePageSeo } from '../composables/usePageSeo'
+import { productAPI } from '../api'
 import { useAppStore } from '../stores/app'
-import ProductCard from '../components/ProductCard.vue'
-import ProductListItem from '../components/ProductListItem.vue'
-import ProductQuickBuy from '../components/ProductQuickBuy.vue'
-import CategorySidebar from '../components/CategorySidebar.vue'
-import PaginationNav from '../components/PaginationNav.vue'
+import { usePageSeo } from '../composables/usePageSeo'
 import AnnouncementModal from '../components/AnnouncementModal.vue'
 import { useAnnouncement, type HomeAnnouncement } from '../composables/useAnnouncement'
+import { copyText } from '../utils/clipboard'
+import {
+  pickVivaCoreProducts,
+  PRO_FALLBACK_PRICE,
+  PRO_WECHAT_DISCOUNT,
+  resolveAvailableStock,
+  VIVA_WECHAT_ID,
+} from '../utils/vivaCatalog'
 
 const router = useRouter()
-const { t } = useI18n()
-const { getLocalizedText } = useLocalized()
+const route = useRoute()
 const appStore = useAppStore()
-
-const templateMode = computed(() => appStore.config?.template_mode || 'card')
-const navBuiltin = computed(() => (appStore.config?.nav_config as { builtin?: Record<string, boolean> } | undefined)?.builtin)
-const blogEnabled = computed(() => navBuiltin.value?.blog !== false)
-const noticeEnabled = computed(() => navBuiltin.value?.notice !== false)
-const latestSectionVisible = computed(() => blogEnabled.value || noticeEnabled.value)
-
-// ==================== Shared State ====================
-const products = ref<any[]>([])
-const posts = ref<any[]>([])
-const quickBuyProduct = ref<any>(null)
-const quickBuyVisible = ref(false)
-
 const { shouldShow } = useAnnouncement()
+
+usePageSeo({
+  canonicalPath: () => route.path,
+})
+
+const loading = ref(true)
+const products = ref<any[]>([])
+const showProFallbackModal = ref(false)
+const wxCopied = ref(false)
+const wechatId = VIVA_WECHAT_ID
+const proWechatDiscount = PRO_WECHAT_DISCOUNT
+
 const activeAnnouncement = ref<HomeAnnouncement | null>(null)
 const announcementVisible = ref(false)
 
-const openQuickBuy = (product: any) => {
-  quickBuyProduct.value = product
-  quickBuyVisible.value = true
+const coreProducts = computed(() => pickVivaCoreProducts(products.value))
+const plusProduct = computed(() => coreProducts.value.plusProduct)
+const proProduct = computed(() => coreProducts.value.proProduct)
+
+const formatCleanAmount = (raw: unknown, fallback: number): string => {
+  const num = Number(raw)
+  if (!Number.isFinite(num) || num <= 0) return String(fallback)
+  return Number.isInteger(num) ? String(num) : num.toFixed(2)
 }
 
-// ==================== Banner Carousel ====================
-const {
-  banners,
-  bannerLoading,
-  currentBannerIndex,
-  bannerCount,
-  showHeroSection,
-  heroImage,
-  heroBadge,
-  heroTitle,
-  heroSubtitle,
-  hasHeroLink,
-  heroPrimaryButtonText,
-  loadBanners,
-  handleNextHeroBanner,
-  handlePrevHeroBanner,
-  selectHeroBanner,
-  goToHeroLink,
-  onBannerTouchStart,
-  onBannerTouchEnd,
-  stopHeroAutoPlay,
-} = useBannerCarousel()
+const plusPriceDisplay = computed(() => formatCleanAmount(plusProduct.value?.price_amount, 129))
+const plusStock = computed(() => resolveAvailableStock(plusProduct.value))
 
-// ==================== List Mode ====================
-const {
-  loading: listLoading,
-  products: listProducts,
-  selectedCategory: listSelectedCategory,
-  searchQuery: listSearchQuery,
-  currentPage: listCurrentPage,
-  totalPages: listTotalPages,
-  showFilterDrawer: listShowFilterDrawer,
-  expandedParentIds: listExpandedParentIds,
-  categoryGroups: listCategoryGroups,
-  categoryMap: listCategoryMap,
-  selectCategory: listSelectCategory,
-  toggleParentCategory: listToggleParentCategory,
-  changePage: listChangePage,
-  clearSearch: listClearSearch,
-  onSearch: listOnSearch,
-  initialize: listInitialize,
-  cleanup: listCleanup,
-} = useProductList({ pageSize: 20, homeRouteName: 'home' })
-
-const listProductGroups = useProductListGroups(listProducts, listCategoryMap)
-
-// ==================== SEO ====================
-const route = useRoute()
-const seoCategoryName = computed(() => {
-  if (!listSelectedCategory.value) return ''
-  const cat = listCategoryMap.value.get(listSelectedCategory.value)
-  return cat ? getLocalizedText(cat.name) : ''
-})
-usePageSeo({
-  canonicalPath: () => route.path,
-  title: () => {
-    if (route.name === 'category-products') {
-      return seoCategoryName.value || t('nav.products')
-    }
-    if (route.name === 'products') return t('nav.products')
-    return undefined
-  },
+const effectiveProBaseNumber = computed(() => {
+  const raw = Number(proProduct.value?.price_amount)
+  // If backend still has 0.10 placeholder price, show 650 until admin updates price to >= 10
+  if (!Number.isFinite(raw) || raw < 10) return PRO_FALLBACK_PRICE
+  return raw
 })
 
-// ==================== Card Mode ====================
-const formatDate = (dateString: string) => {
-  if (!dateString) return ''
-  return new Date(dateString).toLocaleDateString()
+const proPriceDisplay = computed(() => formatCleanAmount(effectiveProBaseNumber.value, PRO_FALLBACK_PRICE))
+const proWechatPriceDisplay = computed(() =>
+  formatCleanAmount(Math.max(1, effectiveProBaseNumber.value - PRO_WECHAT_DISCOUNT), PRO_FALLBACK_PRICE - PRO_WECHAT_DISCOUNT),
+)
+const proStock = computed(() => resolveAvailableStock(proProduct.value))
+
+const handleSelectPlus = () => {
+  if (plusProduct.value?.slug) {
+    router.push(`/products/${plusProduct.value.slug}`)
+    return
+  }
+  router.push('/products')
 }
 
-const goToProduct = (slug: string) => {
-  router.push(`/products/${slug}`)
+const handleSelectPro = () => {
+  if (proProduct.value?.slug) {
+    router.push(`/products/${proProduct.value.slug}`)
+    return
+  }
+  showProFallbackModal.value = true
 }
 
-const goToPost = (slug: string) => {
-  router.push(`/blog/${slug}`)
-}
-
-const loadFeaturedProducts = async () => {
+const copyWechat = async () => {
   try {
-    const response = await productAPI.list({ page: 1, page_size: 15 })
-    products.value = response.data.data || []
-  } catch (error) {
-    console.error('Failed to load products:', error)
+    await copyText(wechatId)
+    wxCopied.value = true
+    setTimeout(() => {
+      wxCopied.value = false
+    }, 2000)
+  } catch {
+    // ignore
   }
 }
 
-const loadLatestPosts = async () => {
-  if (!latestSectionVisible.value) return
+onMounted(async () => {
+  loading.value = true
   try {
-    const params: Record<string, unknown> = { page: 1, page_size: 3 }
-    if (blogEnabled.value && !noticeEnabled.value) params.type = 'blog'
-    if (!blogEnabled.value && noticeEnabled.value) params.type = 'notice'
-    const response = await postAPI.list(params)
-    posts.value = response.data.data || []
-  } catch (error) {
-    console.error('Failed to load posts:', error)
+    const [, prodRes] = await Promise.all([
+      appStore.loadConfig(),
+      productAPI.list({ page: 1, page_size: 30 }),
+    ])
+    products.value = prodRes?.data?.data || []
+  } catch (err) {
+    console.error('Failed to load Viva core products:', err)
+  } finally {
+    loading.value = false
   }
-}
 
-// ==================== Lifecycle ====================
-const showAnnouncementIfNeeded = () => {
   const announcement = appStore.config?.announcement as HomeAnnouncement | undefined
   if (announcement && shouldShow(announcement)) {
     activeAnnouncement.value = announcement
     announcementVisible.value = true
   }
-}
-
-onMounted(async () => {
-  await appStore.loadConfig()
-  if (templateMode.value === 'list') {
-    await Promise.all([loadBanners(), listInitialize()])
-  } else {
-    await Promise.all([loadBanners(), loadFeaturedProducts(), loadLatestPosts()])
-  }
-  showAnnouncementIfNeeded()
-})
-
-onUnmounted(() => {
-  stopHeroAutoPlay()
-  listCleanup()
 })
 </script>
-
-<style scoped>
-.banner-fade-enter-active,
-.banner-fade-leave-active {
-  transition: opacity 300ms ease;
-}
-.banner-fade-enter-from,
-.banner-fade-leave-to {
-  opacity: 0;
-}
-</style>

@@ -47,8 +47,29 @@
         <p class="theme-text-muted">{{ t('guestOrderDetail.notFound') }}</p>
       </div>
 
-      <div v-else class="space-y-6">
-        <div class="theme-panel rounded-2xl p-6">
+      <div v-else class="max-w-3xl mx-auto space-y-5">
+        <!-- Vibrant Celebration Header for Paid/Delivered Orders -->
+        <div
+          v-if="['paid', 'fulfilling', 'partially_delivered', 'delivered', 'completed'].includes(order.status)"
+          class="p-5 rounded-3xl bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-md">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-2xl bg-white/20 flex items-center justify-center font-extrabold text-lg shrink-0">✓</div>
+            <div>
+              <h2 class="font-extrabold text-base sm:text-lg">支付成功！您的卡密已自动发货</h2>
+              <div class="text-xs opacity-90 font-mono">
+                订单号：{{ order.order_no }} · 实付 {{ formatMoney(order.total_amount, order.currency) }}
+              </div>
+            </div>
+          </div>
+          <router-link
+            to="/"
+            class="px-3.5 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-xs font-extrabold self-start sm:self-auto transition-colors">
+            返回首页再买一张
+          </router-link>
+        </div>
+
+        <!-- Pending / Canceled Status Header -->
+        <div v-else class="theme-panel rounded-2xl p-6">
           <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
               <div class="text-xs uppercase tracking-wider theme-text-muted">{{ t('orders.orderNo') }}</div>
@@ -65,12 +86,26 @@
                 {{ statusLabel(order.status) }}
               </span>
               <router-link v-if="order.status === 'pending_payment'" :to="`/pay?guest=1&order_no=${order.order_no}`"
-                class="px-4 py-2 rounded-lg theme-btn-primary font-bold text-sm">
+                class="px-4 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white font-extrabold text-sm">
                 {{ t('orders.payNow') }}
               </router-link>
             </div>
           </div>
         </div>
+
+        <!-- FIRST-SCREEN PRIORITY: Delivered Card Secret + Prefix Redeem CTA -->
+        <CardDelivery
+          v-if="order.fulfillment && isDeliveredCard(order.fulfillment)"
+          :payload="order.fulfillment.payload"
+          :line-count="order.fulfillment.payload_line_count"
+          :downloading="fulfillmentDownloading"
+          @download="handleDownloadFulfillment(order.order_no)" />
+
+        <!-- FIRST-SCREEN PRIORITY: Post-Purchase Invoice (+8% Tax via WeChat) & HeroSMS Helper -->
+        <PostPurchaseExtras
+          v-if="['paid', 'fulfilling', 'partially_delivered', 'delivered', 'completed'].includes(order.status)"
+          :paid-amount="order.total_amount"
+          :order-no="order.order_no" />
 
         <div class="theme-panel rounded-2xl p-6">
           <h2 class="text-lg font-bold mb-4">{{ t('orderDetail.amountTitle') }}</h2>
@@ -387,13 +422,9 @@
           </div>
         </div>
 
-        <div v-if="order.fulfillment"
+        <div v-if="order.fulfillment && !isDeliveredCard(order.fulfillment)"
           class="theme-panel rounded-2xl p-6">
-          <CardDelivery v-if="isDeliveredCard(order.fulfillment)"
-            :payload="order.fulfillment.payload" :line-count="order.fulfillment.payload_line_count"
-            :downloading="fulfillmentDownloading"
-            @download="handleDownloadFulfillment(order.order_no)" />
-          <template v-else>
+          <template v-if="true">
             <div class="flex items-center justify-between mb-4">
               <h2 class="text-lg font-bold">{{ t('orderDetail.fulfillmentTitle') }}</h2>
               <div class="flex items-center gap-2">
@@ -466,6 +497,7 @@ import { amountToCents, centsToAmount } from '../utils/money'
 import { buildSkuDisplayTextFromSnapshot } from '../utils/sku'
 import { getImageUrl } from '../utils/image'
 import CardDelivery from '../components/CardDelivery.vue'
+import PostPurchaseExtras from '../components/PostPurchaseExtras.vue'
 import { isDeliveredCard } from '../utils/fulfillment'
 
 const route = useRoute()

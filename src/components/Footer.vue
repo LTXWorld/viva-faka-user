@@ -1,159 +1,59 @@
 <template>
-  <footer
-    class="relative theme-panel-strong theme-text-secondary border-t theme-border overflow-hidden">
-    <div class="container mx-auto px-4 py-16 relative">
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-12 mb-16">
-        <!-- Brand -->
-        <div class="col-span-2 space-y-6">
-          <div class="flex items-center space-x-3">
-            <div
-              class="w-8 h-8 theme-btn-primary rounded-lg flex items-center justify-center">
-              <span class="text-white font-black text-sm">{{ brandInitial }}</span>
-            </div>
-            <h3 class="theme-text-primary text-xl font-bold tracking-tight">{{ brandSiteName }}</h3>
-          </div>
-          <p class="text-sm leading-relaxed max-w-sm theme-text-muted">
-            {{ brandDescription || t('footer.description') }}
-          </p>
-          <div class="flex space-x-4">
-            <!-- Social Icons (Placeholder) -->
-            <!--
-            <a href="#" class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-white/10 hover:text-white transition-colors">
-              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M24 4.557c-.883.392-1.832.656-2.828.775 1.017-.609 1.798-1.574 2.165-2.724-.951.564-2.005.974-3.127 1.195-.897-.957-2.178-1.555-3.594-1.555-3.179 0-5.515 2.966-4.797 6.045-4.091-.205-7.719-2.165-10.148-5.144-1.29 2.213-.669 5.108 1.523 6.574-.806-.026-1.566-.247-2.229-.616-.054 2.281 1.581 4.415 3.949 4.89-.693.188-1.452.232-2.224.084.626 1.956 2.444 3.379 4.6 3.419-2.07 1.623-4.678 2.348-7.29 2.04 2.179 1.397 4.768 2.212 7.548 2.212 9.142 0 14.307-7.721 13.995-14.646.962-.695 1.797-1.562 2.457-2.549z"/></svg>
-            </a>
-            <a href="#" class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-white/10 hover:text-white transition-colors">
-              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
-            </a>
-            -->
-          </div>
-        </div>
-
-        <!-- Links -->
-        <div>
-          <h4 class="theme-text-primary font-bold mb-6 tracking-wide">{{ t('footer.quickLinks') }}</h4>
-          <ul class="space-y-3 text-sm">
-            <li v-for="item in quickLinks" :key="item.path">
-              <router-link :to="item.path" class="theme-link-muted transition-colors flex items-center gap-2 group">
-                <svg class="w-4 h-4 shrink-0 opacity-50 group-hover:opacity-80 transition-opacity" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" :d="item.icon" />
-                </svg>
-                {{ t(item.label) }}
-              </router-link>
-            </li>
-          </ul>
-        </div>
-
-        <!-- Contact -->
-        <div>
-          <h4 class="theme-text-primary font-bold mb-6 tracking-wide">{{ t('footer.contact') }}</h4>
-          <div class="space-y-4">
-            <div
-              class="flex items-center space-x-3 text-sm p-3 rounded-lg bg-gray-50 dark:bg-white/5 border border-gray-100 dark:border-white/5">
-              <svg class="w-5 h-5 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                  d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 4v-4z" />
-              </svg>
-              <span>微信：{{ wechatId }}</span>
-            </div>
-          </div>
-        </div>
+  <footer class="border-t theme-border theme-panel-soft py-6 px-4 text-xs theme-text-muted">
+    <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+        <span class="font-bold theme-text-primary">{{ brandSiteName }}</span>
+        <span>·</span>
+        <span>&copy; {{ currentYear }}</span>
+        <span>·</span>
+        <button
+          type="button"
+          @click="handleCopyWechat"
+          class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 font-semibold hover:bg-emerald-500/20 transition-colors">
+          <span>客服/开票微信：{{ wechatId }}</span>
+          <span class="text-[11px] underline">{{ copied ? '已复制' : '复制' }}</span>
+        </button>
       </div>
 
-      <!-- Copyright -->
-      <div
-        class="border-t theme-border pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs theme-text-muted">
-        <div class="space-y-1 text-center md:text-left">
-          <p>&copy; {{ currentYear }} {{ brandSiteName }}. {{ t('footer.rights') }}</p>
-          <p class="flex items-center justify-center gap-1 md:justify-start">
-            <a
-              href="https://github.com/LTXWorld/viva-faka-user"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="VivaStore on GitHub"
-              class="inline-flex items-center gap-1.5 hover:text-gray-900 dark:hover:text-gray-400"
-            >
-              <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M12 .5C5.648.5.5 5.648.5 12c0 5.084 3.292 9.4 7.86 10.922.575.106.784-.25.784-.556 0-.273-.01-1-.016-1.962-3.197.694-3.872-1.54-3.872-1.54-.522-1.326-1.274-1.678-1.274-1.678-1.042-.713.079-.699.079-.699 1.152.081 1.758 1.183 1.758 1.183 1.024 1.755 2.688 1.248 3.343.954.104-.742.401-1.248.73-1.535-2.552-.29-5.236-1.276-5.236-5.678 0-1.254.448-2.28 1.182-3.084-.118-.29-.512-1.457.112-3.04 0 0 .964-.308 3.158 1.178a10.98 10.98 0 0 1 2.876-.387c.976.004 1.96.132 2.878.387 2.192-1.486 3.154-1.178 3.154-1.178.626 1.583.232 2.75.114 3.04.736.804 1.18 1.83 1.18 3.084 0 4.413-2.688 5.384-5.248 5.668.412.354.78 1.052.78 2.12 0 1.53-.014 2.764-.014 3.14 0 .31.206.668.79.554C20.212 21.396 23.5 17.083 23.5 12 23.5 5.648 18.352.5 12 .5Z" />
-              </svg>
-              <span>VivaStore</span>
-            </a>
-          </p>
-        </div>
-        <div class="flex flex-col items-center gap-2 md:items-end">
-          <div class="flex flex-wrap items-center gap-x-4 gap-y-1 justify-center md:justify-end">
-            <router-link to="/privacy" class="hover:text-gray-900 dark:hover:text-gray-400">{{ t('footer.privacy') || 'Privacy Policy' }}</router-link>
-            <router-link to="/terms" class="hover:text-gray-900 dark:hover:text-gray-400">{{ t('footer.terms') || 'Terms of Service' }}</router-link>
-          </div>
-          <div v-if="footerLinks.length" class="flex flex-wrap items-center gap-x-4 gap-y-1 justify-center md:justify-end">
-            <a
-              v-for="link in footerLinks"
-              :key="link.name"
-              :href="link.url || 'javascript:void(0)'"
-              :target="link.url ? '_blank' : undefined"
-              rel="noopener noreferrer"
-              class="hover:text-gray-900 dark:hover:text-gray-400"
-            >{{ link.name }}</a>
-          </div>
-        </div>
+      <div class="flex flex-wrap items-center justify-center gap-4 font-medium">
+        <router-link to="/guest/orders" class="hover:text-violet-500 transition-colors">订单查询</router-link>
+        <router-link to="/redeem" class="hover:text-emerald-500 transition-colors">卡密核销</router-link>
+        <router-link v-if="!userAuthStore.isAuthenticated" to="/auth/login" class="hover:text-fuchsia-500 transition-colors">会员登录</router-link>
+        <router-link to="/privacy" class="hover:theme-text-primary transition-colors">隐私政策</router-link>
+        <router-link to="/terms" class="hover:theme-text-primary transition-colors">服务条款</router-link>
       </div>
     </div>
   </footer>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
-import { useI18n } from 'vue-i18n'
+import { computed, ref } from 'vue'
 import { useAppStore } from '../stores/app'
+import { useUserAuthStore } from '../stores/userAuth'
+import { copyText } from '../utils/clipboard'
+import { VIVA_WECHAT_ID } from '../utils/vivaCatalog'
 
-const { t } = useI18n()
 const appStore = useAppStore()
+const userAuthStore = useUserAuthStore()
 
-const config = computed(() => appStore.config)
-const wechatId = 'EDGzedzzz'
+const wechatId = VIVA_WECHAT_ID
+const copied = ref(false)
+const currentYear = new Date().getFullYear()
 
 const brandSiteName = computed(() => {
-  const siteName = config.value?.brand?.site_name
-  return typeof siteName === 'string' && siteName.trim() ? siteName.trim() : 'VivaStore'
+  const siteName = appStore.config?.brand?.site_name
+  return typeof siteName === 'string' && siteName.trim() ? siteName.trim() : 'Viva小铺'
 })
 
-const brandDescription = computed(() => {
-  const desc = config.value?.brand?.site_description
-  if (desc && typeof desc === 'object') {
-    const val = desc[appStore.locale] || desc['zh-CN'] || ''
-    return typeof val === 'string' ? val.trim() : ''
+const handleCopyWechat = async () => {
+  try {
+    await copyText(wechatId)
+    copied.value = true
+    setTimeout(() => {
+      copied.value = false
+    }, 2000)
+  } catch {
+    // ignore
   }
-  return ''
-})
-
-const brandInitial = computed(() => {
-  return brandSiteName.value.charAt(0).toUpperCase()
-})
-
-const isListMode = computed(() => config.value?.template_mode === 'list')
-const navConfig = computed(() => config.value?.nav_config as { builtin?: Record<string, boolean> } | undefined)
-
-const quickLinks = computed(() => {
-  const items = [
-    { path: '/', label: 'nav.home', icon: 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-4 0a1 1 0 01-1-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 01-1 1' },
-  ]
-  if (!isListMode.value) {
-    items.push({ path: '/products', label: 'nav.products', icon: 'M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z' })
-  }
-  const builtin = navConfig.value?.builtin
-  if (!builtin || builtin.blog !== false) {
-    items.push({ path: '/blog', label: 'nav.blog', icon: 'M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2' })
-  }
-  if (!builtin || builtin.about !== false) {
-    items.push({ path: '/about', label: 'nav.about', icon: 'M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z' })
-  }
-  return items
-})
-
-const footerLinks = computed(() => {
-  const links = config.value?.footer_links
-  if (!Array.isArray(links)) return []
-  return links.filter((item: any) => item && typeof item.name === 'string' && item.name.trim())
-})
-
-const currentYear = new Date().getFullYear()
+}
 </script>
