@@ -1,0 +1,14 @@
+src/views/ProductDetail.vue
+  h_b3aa7b09bfcb9f 471
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3c89e0aba209c4ba4941b0a9136a93174ee29605",
+  "prompts": {},
+  "humans": {
+    "h_b3aa7b09bfcb9f": {
+      "author": "lutao <lutao@xunlei.com>"
+    }
+  }
+}
