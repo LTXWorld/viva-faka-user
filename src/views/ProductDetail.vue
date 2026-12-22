@@ -468,7 +468,7 @@ const quantity = ref(1)
 const useCustomPrice = ref(false)
 const customPriceRaw = ref<string | number>('140')
 
-// Guest credentials (prefilled from previous order if available)
+// Guest credentials
 const guestEmail = ref('')
 const guestPassword = ref('')
 
@@ -1133,20 +1133,6 @@ const loadProductDetail = async () => {
   debouncedLoadPreview()
 }
 
-const restoreSavedGuestAuth = () => {
-  try {
-    const saved = JSON.parse(localStorage.getItem('guest_order_auth') || 'null')
-    if (typeof saved?.email === 'string' && saved.email.trim()) {
-      guestEmail.value = saved.email.trim()
-    }
-    if (typeof saved?.order_password === 'string' && saved.order_password) {
-      guestPassword.value = saved.order_password
-    }
-  } catch {
-    // ignore
-  }
-}
-
 const loadWallet = async () => {
   if (!userAuthStore.isAuthenticated) return
   try {
@@ -1165,7 +1151,6 @@ watch(
 )
 
 onMounted(async () => {
-  restoreSavedGuestAuth()
   await Promise.all([loadProductDetail(), loadWallet()])
 })
 
