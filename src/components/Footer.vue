@@ -17,7 +17,13 @@
 
       <div class="flex flex-wrap items-center justify-center gap-4 font-medium">
         <router-link to="/guest/orders" class="hover:text-violet-500 transition-colors">订单查询</router-link>
-        <router-link to="/redeem" class="hover:text-emerald-500 transition-colors">卡密核销</router-link>
+        <a
+          v-if="directRedeemUrl"
+          :href="directRedeemUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="hover:text-emerald-500 transition-colors">卡密核销</a>
+        <router-link v-else to="/redeem" class="hover:text-emerald-500 transition-colors">卡密核销</router-link>
         <router-link v-if="!userAuthStore.isAuthenticated" to="/auth/login" class="hover:text-fuchsia-500 transition-colors">会员登录</router-link>
         <router-link to="/privacy" class="hover:theme-text-primary transition-colors">隐私政策</router-link>
         <router-link to="/terms" class="hover:theme-text-primary transition-colors">服务条款</router-link>
@@ -31,10 +37,13 @@ import { computed, ref } from 'vue'
 import { useAppStore } from '../stores/app'
 import { useUserAuthStore } from '../stores/userAuth'
 import { copyText } from '../utils/clipboard'
+import { getDirectCardRedeemURL } from '../utils/cardRedeem'
 import { VIVA_WECHAT_ID } from '../utils/vivaCatalog'
 
 const appStore = useAppStore()
 const userAuthStore = useUserAuthStore()
+
+const directRedeemUrl = computed(() => getDirectCardRedeemURL(appStore.config?.card_redeem_rules))
 
 const wechatId = VIVA_WECHAT_ID
 const copied = ref(false)

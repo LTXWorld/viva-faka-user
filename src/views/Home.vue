@@ -27,6 +27,9 @@
         </p>
       </div>
 
+      <!-- GPT Reset Card Dynamic Notice Bar -->
+      <ResetCardNoticeBar />
+
       <!-- Loading Skeleton -->
       <div v-if="loading" class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
         <div v-for="n in 2" :key="n" class="rounded-3xl border theme-border theme-panel p-7 h-80 animate-pulse space-y-5">
@@ -235,6 +238,7 @@ import { productAPI } from '../api'
 import { useAppStore } from '../stores/app'
 import { usePageSeo } from '../composables/usePageSeo'
 import AnnouncementModal from '../components/AnnouncementModal.vue'
+import ResetCardNoticeBar from '../components/ResetCardNoticeBar.vue'
 import { useAnnouncement, type HomeAnnouncement } from '../composables/useAnnouncement'
 import { copyText } from '../utils/clipboard'
 import {

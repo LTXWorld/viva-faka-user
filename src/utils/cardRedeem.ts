@@ -36,3 +36,17 @@ export const matchCardRedeemRule = (code: string, rules: CardRedeemRule[]): Card
   }
   return match
 }
+
+// Resolve a single direct redemption URL when the storefront has a primary channel
+// (only one unique URL configured, or an explicit ZERO / 0 rule configured).
+export const getDirectCardRedeemURL = (raw: unknown): string => {
+  const rules = getCardRedeemRules(raw)
+  if (!rules.length) return ''
+  const uniqueUrls = Array.from(new Set(rules.map((r) => r.url)))
+  if (uniqueUrls.length === 1) return uniqueUrls[0] || ''
+  const zeroRule = rules.find((r) => {
+    const prefix = r.prefix.toUpperCase()
+    return prefix === 'ZERO' || prefix === '0'
+  })
+  return zeroRule?.url || ''
+}

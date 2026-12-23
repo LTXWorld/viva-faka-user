@@ -19,7 +19,17 @@
           <span>查单</span>
         </router-link>
 
+        <a
+          v-if="directRedeemUrl"
+          :href="directRedeemUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="px-3 py-1.5 rounded-xl bg-violet-500/15 text-violet-600 dark:text-violet-300 border border-violet-500/30 hover:bg-violet-500/25 transition-colors text-xs font-bold flex items-center gap-1">
+          <span>⚡</span>
+          <span>卡密核销</span>
+        </a>
         <router-link
+          v-else
           to="/redeem"
           class="px-3 py-1.5 rounded-xl bg-violet-500/15 text-violet-600 dark:text-violet-300 border border-violet-500/30 hover:bg-violet-500/25 transition-colors text-xs font-bold flex items-center gap-1">
           <span>⚡</span>
@@ -65,9 +75,12 @@ import { computed, onMounted, ref } from 'vue'
 import { SunIcon, MoonIcon } from '@heroicons/vue/24/outline'
 import { useAppStore } from '../stores/app'
 import { useUserAuthStore } from '../stores/userAuth'
+import { getDirectCardRedeemURL } from '../utils/cardRedeem'
 
 const appStore = useAppStore()
 const userAuthStore = useUserAuthStore()
+
+const directRedeemUrl = computed(() => getDirectCardRedeemURL(appStore.config?.card_redeem_rules))
 
 const brandSiteName = computed(() => {
   const siteName = appStore.config?.brand?.site_name

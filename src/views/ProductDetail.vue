@@ -8,6 +8,9 @@
         <span>← 返回重新选择 (ChatGPT Plus / Pro)</span>
       </router-link>
 
+      <!-- GPT Reset Card Dynamic Notice Bar -->
+      <ResetCardNoticeBar />
+
       <!-- Loading State -->
       <div v-if="loading" class="rounded-3xl border theme-border theme-panel p-6 sm:p-8 space-y-5 animate-pulse">
         <div class="h-6 w-36 rounded-full theme-skeleton"></div>
@@ -509,6 +512,7 @@ import { buildSkuDisplayText, normalizeSkuId } from '../utils/sku'
 import { getAffiliateCode, getAffiliateVisitorKey } from '../utils/affiliate'
 import ImageCaptcha from '../components/captcha/ImageCaptcha.vue'
 import TurnstileCaptcha from '../components/captcha/TurnstileCaptcha.vue'
+import ResetCardNoticeBar from '../components/ResetCardNoticeBar.vue'
 import PurchaseCatGuide, { type CatGuideStep } from '../components/product/PurchaseCatGuide.vue'
 import {
   isProProduct,

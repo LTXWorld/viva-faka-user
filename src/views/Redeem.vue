@@ -3,14 +3,16 @@ import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useAppStore } from '../stores/app'
 import { usePageSeo } from '../composables/usePageSeo'
-import { getCardRedeemRules, matchCardRedeemRule } from '../utils/cardRedeem'
+import { getCardRedeemRules, getDirectCardRedeemURL, matchCardRedeemRule } from '../utils/cardRedeem'
 
 const { t } = useI18n()
 const appStore = useAppStore()
 const code = ref('')
 const refreshing = ref(true)
 const refreshFailed = ref(false)
+const redirecting = ref(false)
 const rules = computed(() => getCardRedeemRules(appStore.config?.card_redeem_rules))
+const directRedeemUrl = computed(() => getDirectCardRedeemURL(appStore.config?.card_redeem_rules))
 const matchedRule = computed(() => {
   const direct = matchCardRedeemRule(code.value, rules.value)
   if (direct) return direct
@@ -28,6 +30,10 @@ const refreshConfig = async () => {
   refreshing.value = true
   refreshFailed.value = !(await appStore.loadConfig(true))
   refreshing.value = false
+  if (!refreshFailed.value && directRedeemUrl.value) {
+    redirecting.value = true
+    window.location.replace(directRedeemUrl.value)
+  }
 }
 onMounted(refreshConfig)
 </script>
@@ -42,6 +48,16 @@ onMounted(refreshConfig)
 
       <div v-if="refreshing" role="status" class="theme-panel border rounded-2xl p-6 theme-text-muted">
         {{ t('common.loading') }}
+      </div>
+      <div v-else-if="redirecting && directRedeemUrl" role="status" class="theme-panel border rounded-2xl p-6 space-y-4">
+        <p class="font-semibold theme-text-primary">正在直接前往卡密兑换网站…</p>
+        <a
+          :href="directRedeemUrl"
+          rel="noopener noreferrer"
+          class="theme-btn-primary inline-flex rounded-xl px-5 py-3 font-semibold">
+          立即前往兑换网站 →
+        </a>
+        <p class="text-sm break-all theme-text-muted">{{ directRedeemUrl }}</p>
       </div>
       <div v-else-if="refreshFailed" role="alert" class="theme-panel border rounded-2xl p-6 space-y-4">
         <p class="theme-text-muted">{{ t('cardRedeem.loadFailed') }}</p>
