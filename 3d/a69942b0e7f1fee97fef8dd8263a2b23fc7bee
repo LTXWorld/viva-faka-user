@@ -1,0 +1,22 @@
+src/components/CardDelivery.vue
+  h_b3aa7b09bfcb9f 2,4,9,20-27,29-36,42-47,56,66,74-82,87-89,99-107,110-112,126-138,195,199,208,212,223-244
+src/components/PostPurchaseExtras.vue
+  h_b3aa7b09bfcb9f 4-11,113
+src/components/product/PurchaseCatGuide.vue
+  h_b3aa7b09bfcb9f 594,623,625,631,696-701,703-711,713-721,723-731,733-737,739-743,745-749
+src/views/GuestOrderDetail.vue
+  h_b3aa7b09bfcb9f 2,4,6-7,10,50,53-54,58,96-143,146-164,413-423,543,546-556,576,594-604,671-838,843,852-857,859-863,865-867,1134-1136,1139-1144
+src/views/OrderDetail.vue
+  h_b3aa7b09bfcb9f 2,4-16,57,60-61,65,106-153,156-174,413-423,543,546-556,581,594-596,599-605,657-824,828-833,835-838,840-842,1108-1110,1113-1118
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3da69942b0e7f1fee97fef8dd8263a2b23fc7bee",
+  "prompts": {},
+  "humans": {
+    "h_b3aa7b09bfcb9f": {
+      "author": "lutao <lutao@xunlei.com>"
+    }
+  }
+}
