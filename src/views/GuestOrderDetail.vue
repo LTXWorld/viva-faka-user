@@ -1,13 +1,13 @@
 <template>
-  <div class="min-h-screen theme-page pt-24 pb-16">
+  <div class="min-h-screen theme-page pt-24 pb-36 lg:pb-16">
     <div class="container mx-auto px-4">
-      <div class="mb-8 flex items-center justify-between">
+      <div class="max-w-3xl mx-auto mb-5 flex items-center justify-between gap-4">
         <div>
-          <h1 class="text-3xl font-black theme-text-primary mb-2">{{ t('guestOrderDetail.title') }}</h1>
-          <p class="theme-text-muted text-sm">{{ t('guestOrderDetail.subtitle') }}</p>
+          <h1 class="text-xl sm:text-2xl font-black theme-text-primary">{{ t('guestOrderDetail.title') }}</h1>
+          <p class="theme-text-muted text-xs sm:text-sm">{{ t('guestOrderDetail.subtitle') }}</p>
         </div>
         <router-link to="/guest/orders"
-          class="theme-link-muted text-sm transition-colors">{{
+          class="theme-link-muted text-xs sm:text-sm shrink-0 transition-colors">{{
             t('guestOrderDetail.backSearch') }}</router-link>
       </div>
 
@@ -47,15 +47,15 @@
         <p class="theme-text-muted">{{ t('guestOrderDetail.notFound') }}</p>
       </div>
 
-      <div v-else class="max-w-3xl mx-auto space-y-5">
+      <div v-else-if="order" ref="deliveryContainerRef" class="max-w-3xl mx-auto space-y-5">
         <!-- Vibrant Celebration Header for Paid/Delivered Orders -->
         <div
-          v-if="['paid', 'fulfilling', 'partially_delivered', 'delivered', 'completed'].includes(order.status)"
-          class="p-5 rounded-3xl bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-md">
+          v-if="isOrderPaid"
+          class="p-4 sm:p-5 rounded-3xl bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-md">
           <div class="flex items-center gap-3">
             <div class="w-10 h-10 rounded-2xl bg-white/20 flex items-center justify-center font-extrabold text-lg shrink-0">✓</div>
             <div>
-              <h2 class="font-extrabold text-base sm:text-lg">支付成功！您的卡密已自动发货</h2>
+              <h2 class="font-extrabold text-base sm:text-lg">{{ paidBannerTitle }}</h2>
               <div class="text-xs opacity-90 font-mono">
                 订单号：{{ order.order_no }} · 实付 {{ formatMoney(order.total_amount, order.currency) }}
               </div>
@@ -93,19 +93,75 @@
           </div>
         </div>
 
-        <!-- FIRST-SCREEN PRIORITY: Delivered Card Secret + Prefix Redeem CTA -->
-        <CardDelivery
-          v-if="order.fulfillment && isDeliveredCard(order.fulfillment)"
-          :payload="order.fulfillment.payload"
-          :line-count="order.fulfillment.payload_line_count"
-          :downloading="fulfillmentDownloading"
-          @download="handleDownloadFulfillment(order.order_no)" />
+        <!-- FIRST-SCREEN PRIORITY: Delivered Card Secrets (supports both parent & child fulfillments!) -->
+        <div v-if="topCardDeliveries.length > 0" ref="primaryDeliveryRef" class="space-y-4">
+          <template v-for="(entry, idx) in topCardDeliveries" :key="entry.key">
+            <CardDelivery
+              :payload="entry.fulfillment.payload"
+              :line-count="entry.fulfillment.payload_line_count"
+              :subtitle="entry.subtitle"
+              :downloading="fulfillmentDownloading"
+              :active-highlight="idx === 0 ? activeCardHighlight : ''"
+              @download="handleDownloadFulfillment(entry.orderNo)"
+              @copied="onCardCopied"
+              @redeem-click="onRedeemClicked" />
+            <div
+              v-if="entry.instructions.length > 0"
+              class="space-y-2.5">
+              <div
+                v-for="(block, bi) in entry.instructions"
+                :key="`${entry.key}-inst-${bi}`"
+                class="rounded-2xl border border-blue-200 bg-blue-50/50 dark:border-blue-900 dark:bg-blue-950/30 p-4">
+                <div class="flex items-center gap-2 mb-2 text-xs sm:text-sm font-bold text-blue-700 dark:text-blue-300">
+                  <span>📖 {{ t('orderDetail.instructionsTitle') }}</span>
+                </div>
+                <div class="prose prose-sm max-w-none dark:prose-invert theme-text-secondary break-words text-xs sm:text-sm" v-html="block.html"></div>
+              </div>
+            </div>
+          </template>
+        </div>
+
+        <!-- Auto-polling waiting banner when payment succeeded and auto-fulfillment is still finalizing -->
+        <section
+          v-else-if="isFulfillingCards"
+          class="rounded-3xl border-2 border-violet-500/60 theme-panel p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-md">
+          <div class="flex items-start gap-3">
+            <div class="mt-0.5 h-5 w-5 rounded-full border-2 border-violet-500 border-t-transparent animate-spin shrink-0"></div>
+            <div class="space-y-1">
+              <h3 class="text-sm sm:text-base font-extrabold theme-text-primary">正在为您自动分配卡密，请稍候…</h3>
+              <p class="text-xs theme-text-muted">
+                通常 1~3 秒内自动出卡，本页面会自动刷新获取卡密，无需重复付款。
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            @click="loadOrder({ silent: true })"
+            class="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-extrabold shrink-0 cursor-pointer">
+            立即刷新
+          </button>
+        </section>
 
         <!-- FIRST-SCREEN PRIORITY: Post-Purchase Invoice (+8% Tax via WeChat) & HeroSMS Helper -->
-        <PostPurchaseExtras
-          v-if="['paid', 'fulfilling', 'partially_delivered', 'delivered', 'completed'].includes(order.status)"
-          :paid-amount="order.total_amount"
-          :order-no="order.order_no" />
+        <div v-if="isOrderPaid" ref="postExtrasRef">
+          <PostPurchaseExtras
+            :paid-amount="order.total_amount"
+            :order-no="order.order_no"
+            :highlight-invoice="activeCatStepId === 'invoice'" />
+        </div>
+
+        <!-- Collapsible toggle for secondary order metadata when cards are already delivered at top -->
+        <div v-if="canCollapseOrderMeta" class="pt-1">
+          <button
+            type="button"
+            @click="showOrderMeta = !showOrderMeta"
+            class="w-full py-3 px-4 rounded-2xl border theme-border theme-panel text-xs font-bold theme-text-secondary hover:theme-text-primary flex items-center justify-between transition-colors cursor-pointer">
+            <span>📋 {{ showOrderMeta ? '收起完整订单与账单明细' : '查看完整订单与账单明细（金额 · 时间 · 商品信息）' }}</span>
+            <span class="text-[11px] theme-text-muted">{{ showOrderMeta ? '收起 ▲' : '展开 ▼' }}</span>
+          </button>
+        </div>
+
+        <template v-if="!canCollapseOrderMeta || showOrderMeta">
 
         <div class="theme-panel rounded-2xl p-6">
           <h2 class="text-lg font-bold mb-4">{{ t('orderDetail.amountTitle') }}</h2>
@@ -354,10 +410,17 @@
                 <div v-else class="text-sm theme-text-muted">{{ t('orderDetail.noItems') }}</div>
               </div>
               <div class="mt-4">
-                <CardDelivery v-if="isDeliveredCard(child.fulfillment)"
-                  :payload="child.fulfillment.payload" :line-count="child.fulfillment.payload_line_count"
-                  :downloading="fulfillmentDownloading"
-                  @download="handleDownloadFulfillment(child.order_no || order.order_no)" />
+                <div
+                  v-if="isDeliveredCard(child.fulfillment)"
+                  class="rounded-xl border border-violet-500/30 bg-violet-500/10 px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
+                  <span class="font-bold text-violet-700 dark:text-violet-300">✓ 卡密已在页面顶部「第 1 步 · 提取卡密直充」展示</span>
+                  <button
+                    type="button"
+                    @click="scrollToTopCard"
+                    class="font-extrabold text-violet-600 dark:text-violet-300 underline shrink-0 cursor-pointer">
+                    回到顶部查看 ↑
+                  </button>
+                </div>
                 <template v-else>
                   <div class="flex items-center justify-between mb-3">
                     <h3 class="text-sm font-semibold theme-text-primary">{{
@@ -477,8 +540,20 @@
             </div>
           </div>
         </div>
+        </template>
       </div>
     </div>
+
+    <!-- Animated Cat Desktop Pet Delivery Guide -->
+    <PurchaseCatGuide
+      v-if="!loading && order && topCardDeliveries.length > 0"
+      v-model="catGuideIndex"
+      v-model:minimized="catGuideMinimized"
+      :steps="deliveryCatSteps"
+      accent-theme="violet"
+      minimized-label="提取卡密喵"
+      :card-element="deliveryContainerRef"
+    />
   </div>
 </template>
 
@@ -498,6 +573,7 @@ import { buildSkuDisplayTextFromSnapshot } from '../utils/sku'
 import { getImageUrl } from '../utils/image'
 import CardDelivery from '../components/CardDelivery.vue'
 import PostPurchaseExtras from '../components/PostPurchaseExtras.vue'
+import PurchaseCatGuide, { type CatGuideStep } from '../components/product/PurchaseCatGuide.vue'
 import { isDeliveredCard } from '../utils/fulfillment'
 
 const route = useRoute()
@@ -515,6 +591,17 @@ const auth = ref({
 const fulfillmentCopied = ref(false)
 const fulfillmentDownloading = ref(false)
 let fulfillmentCopiedTimer: ReturnType<typeof setTimeout> | null = null
+let fulfillPollTimer: ReturnType<typeof setTimeout> | null = null
+let catAdvanceTimer: ReturnType<typeof setTimeout> | null = null
+let fulfillPollAttempts = 0
+
+const deliveryContainerRef = ref<HTMLElement | null>(null)
+const primaryDeliveryRef = ref<HTMLElement | null>(null)
+const postExtrasRef = ref<HTMLElement | null>(null)
+const showOrderMeta = ref(false)
+const hasCopiedCard = ref(false)
+const catGuideIndex = ref(0)
+const catGuideMinimized = ref(false)
 
 const isFulfillmentTruncated = (fulfillment: any) => {
   return fulfillment?.payload_line_count > 100
@@ -581,12 +668,179 @@ const loadSavedAuth = () => {
 const hasAuth = computed(() => Boolean(auth.value.email && auth.value.order_password))
 const showAuthForm = computed(() => !hasAuth.value || authError.value !== '')
 
-const loadOrder = async () => {
-  loading.value = true
+const isOrderPaid = computed(() =>
+  ['paid', 'fulfilling', 'partially_delivered', 'delivered', 'completed'].includes(
+    String(order.value?.status || ''),
+  ),
+)
+
+const topCardDeliveries = computed(() => {
+  const current = order.value
+  if (!current) return []
+  const list: Array<{
+    key: string
+    orderNo: string
+    subtitle: string
+    fulfillment: any
+    instructions: Array<{ title: string; html: string }>
+  }> = []
+
+  if (current.fulfillment && isDeliveredCard(current.fulfillment)) {
+    list.push({
+      key: `parent-${current.order_no}`,
+      orderNo: current.order_no,
+      subtitle: '',
+      fulfillment: current.fulfillment,
+      instructions: instructionBlocks(current.items),
+    })
+  }
+
+  const children = Array.isArray(current.children) ? current.children : []
+  children.forEach((child: any, idx: number) => {
+    if (child?.fulfillment && isDeliveredCard(child.fulfillment)) {
+      const childTitle = getLocalizedText(child.items?.[0]?.title)
+      list.push({
+        key: `child-${child.id || child.order_no || idx}`,
+        orderNo: child.order_no || current.order_no,
+        subtitle: children.length > 1 && childTitle ? childTitle : '',
+        fulfillment: child.fulfillment,
+        instructions: instructionBlocks(child.items),
+      })
+    }
+  })
+  return list
+})
+
+const hasNonCardFulfillment = computed(() => {
+  const current = order.value
+  if (!current) return false
+  if (current.fulfillment && !isDeliveredCard(current.fulfillment)) return true
+  const children = Array.isArray(current.children) ? current.children : []
+  return children.some((c: any) => c?.fulfillment && !isDeliveredCard(c.fulfillment))
+})
+
+const isFulfillingCards = computed(() => {
+  const status = String(order.value?.status || '')
+  return (status === 'paid' || status === 'fulfilling') && topCardDeliveries.value.length === 0 && !hasNonCardFulfillment.value
+})
+
+const paidBannerTitle = computed(() => {
+  if (topCardDeliveries.value.length > 0) return '支付成功！您的卡密已自动发货'
+  if (isFulfillingCards.value) return '支付成功！正在为您自动出卡…'
+  return '支付成功！订单已确认'
+})
+
+const canCollapseOrderMeta = computed(() => {
+  return topCardDeliveries.value.length > 0 && !showRefundRecordsCard.value && !hasNonCardFulfillment.value
+})
+
+const deliveryCatSteps = computed<CatGuideStep[]>(() => {
+  const steps: CatGuideStep[] = [
+    {
+      id: 'copy',
+      title: hasCopiedCard.value ? '卡密已经复制好啦 ✓' : '找到并复制你的卡密',
+      message: hasCopiedCard.value
+        ? '太棒啦，卡密已经复制到剪贴板了喵！下一步直接点彩色按钮去充值就行~'
+        : '恭喜付款成功喵！你的卡密就在上方紫色卡片里，点「一键复制卡密」或直接看下一步一键直充~',
+      subTip: hasCopiedCard.value ? '✨ 马上就能充到自己的账号啦' : '🔑 卡密已自动备份，随时可通过顶部「查单」找回',
+      actionLabel: '下一步：去直充 →',
+      mood: hasCopiedCard.value ? 'cheer' : 'alert',
+      getTarget: () =>
+        (primaryDeliveryRef.value?.querySelector('[data-cat-target="card-code"]') as HTMLElement | null) ||
+        primaryDeliveryRef.value,
+    },
+    {
+      id: 'redeem',
+      title: '一键前往直充充值',
+      message: '点这个彩色大按钮会自动帮你复制卡密并打开直充网址喵！进去粘贴卡密就能充到自己账号~',
+      subTip: '⚡ 以后也能随时点顶部「⚡ 卡密核销」进入充值通道',
+      actionLabel: isOrderPaid.value ? '下一步：开票 →' : '我知道啦 ✓',
+      mood: 'cheer',
+      getTarget: () =>
+        (primaryDeliveryRef.value?.querySelector('[data-cat-target="card-redeem"]') as HTMLElement | null) ||
+        primaryDeliveryRef.value,
+    },
+  ]
+
+  if (isOrderPaid.value) {
+    steps.push({
+      id: 'invoice',
+      title: '报销开票看这里（可选）',
+      message: '如需报销开发票，点这里「需要开发票」就能看税金和站长微信喵~ 不需要开票就直接去充值吧！',
+      actionLabel: '我知道啦 ✓',
+      mood: 'reading',
+      getTarget: () =>
+        (postExtrasRef.value?.querySelector('[data-cat-target="invoice"]') as HTMLElement | null) ||
+        postExtrasRef.value,
+    })
+  }
+
+  return steps.map((item, idx) => ({
+    ...item,
+    badge: `第 ${idx + 1}/${steps.length} 步`,
+  }))
+})
+
+const activeCatStepId = computed(() => {
+  if (loading.value || !order.value || topCardDeliveries.value.length === 0 || catGuideMinimized.value) {
+    return ''
+  }
+  const idx = Math.max(0, Math.min(catGuideIndex.value, deliveryCatSteps.value.length - 1))
+  return deliveryCatSteps.value[idx]?.id || ''
+})
+
+const activeCardHighlight = computed<'copy' | 'redeem' | ''>(() => {
+  if (activeCatStepId.value === 'copy') return 'copy'
+  if (activeCatStepId.value === 'redeem') return 'redeem'
+  return ''
+})
+
+const onCardCopied = () => {
+  hasCopiedCard.value = true
+  if (!catGuideMinimized.value && activeCatStepId.value === 'copy') {
+    if (catAdvanceTimer) clearTimeout(catAdvanceTimer)
+    catAdvanceTimer = setTimeout(() => {
+      if (activeCatStepId.value === 'copy') {
+        catGuideIndex.value = 1
+      }
+    }, 550)
+  }
+}
+
+const onRedeemClicked = () => {
+  hasCopiedCard.value = true
+}
+
+const scrollToTopCard = () => {
+  primaryDeliveryRef.value?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+}
+
+const clearFulfillPoll = () => {
+  if (fulfillPollTimer) {
+    clearTimeout(fulfillPollTimer)
+    fulfillPollTimer = null
+  }
+}
+
+const scheduleFulfillPollIfNeeded = () => {
+  clearFulfillPoll()
+  if (!isFulfillingCards.value || fulfillPollAttempts >= 15) return
+  fulfillPollAttempts += 1
+  fulfillPollTimer = setTimeout(() => {
+    void loadOrder({ silent: true })
+  }, 2000)
+}
+
+const loadOrder = async (options?: { silent?: boolean }) => {
+  const silent = Boolean(options?.silent)
+  if (!silent) {
+    loading.value = true
+  }
   try {
     if (!hasAuth.value) {
       order.value = null
       authError.value = t('guestOrderDetail.authRequired')
+      clearFulfillPoll()
       return
     }
     const response = await guestOrderAPI.detail(String(route.params.order_no || '').trim(), {
@@ -595,11 +849,22 @@ const loadOrder = async () => {
     })
     order.value = response.data.data
     authError.value = ''
+    if (topCardDeliveries.value.length > 0) {
+      fulfillPollAttempts = 0
+      clearFulfillPoll()
+    } else {
+      scheduleFulfillPollIfNeeded()
+    }
   } catch (error) {
-    order.value = null
-    authError.value = t('guestOrderDetail.authInvalid')
+    if (!silent) {
+      order.value = null
+      authError.value = t('guestOrderDetail.authInvalid')
+    }
+    clearFulfillPoll()
   } finally {
-    loading.value = false
+    if (!silent) {
+      loading.value = false
+    }
   }
 }
 
@@ -866,5 +1131,14 @@ const clearAuth = () => {
 
 onUnmounted(() => {
   debouncedLoadOrder.cancel()
+  clearFulfillPoll()
+  if (fulfillmentCopiedTimer) clearTimeout(fulfillmentCopiedTimer)
+  if (catAdvanceTimer) clearTimeout(catAdvanceTimer)
 })
 </script>
+
+<style scoped>
+.delivery-cat-spotlight {
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.28), 0 12px 28px -12px rgba(245, 158, 11, 0.42);
+}
+</style>

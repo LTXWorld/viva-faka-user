@@ -591,7 +591,7 @@
             </svg>
             <span class="cat-zzz absolute -top-2 -right-1 text-[10px] font-black text-amber-500">zZ</span>
           </span>
-          <span class="text-xs font-extrabold theme-text-primary whitespace-nowrap">购买指引喵</span>
+          <span class="text-xs font-extrabold theme-text-primary whitespace-nowrap">{{ minimizedLabel }}</span>
         </button>
       </Transition>
     </div>
@@ -620,13 +620,15 @@ const props = withDefaults(
     steps: CatGuideStep[]
     modelValue: number
     minimized?: boolean
-    accentTheme?: 'emerald' | 'fuchsia'
+    accentTheme?: 'emerald' | 'fuchsia' | 'violet'
     cardElement?: HTMLElement | null
+    minimizedLabel?: string
   }>(),
   {
     minimized: false,
     accentTheme: 'emerald',
     cardElement: null,
+    minimizedLabel: '购买指引喵',
   },
 )
 
@@ -691,42 +693,60 @@ const wrapperStyle = computed(() => {
   }
 })
 
-// Theme styles aligned with Plus (emerald) vs Pro (fuchsia)
-const collarColor = computed(() => (props.accentTheme === 'fuchsia' ? '#D946EF' : '#10B981'))
+// Theme styles aligned with Plus (emerald), Pro (fuchsia), or Delivery (violet)
+const collarColor = computed(() => {
+  if (props.accentTheme === 'fuchsia') return '#D946EF'
+  if (props.accentTheme === 'violet') return '#7C3AED'
+  return '#10B981'
+})
 
-const bubbleSurfaceClass = computed(() =>
-  props.accentTheme === 'fuchsia'
-    ? 'bg-white/95 dark:bg-zinc-900/95 border-fuchsia-400/60 dark:border-fuchsia-500/50'
-    : 'bg-white/95 dark:bg-zinc-900/95 border-amber-400/75 dark:border-amber-500/55',
-)
+const bubbleSurfaceClass = computed(() => {
+  if (props.accentTheme === 'fuchsia') {
+    return 'bg-white/95 dark:bg-zinc-900/95 border-fuchsia-400/60 dark:border-fuchsia-500/50'
+  }
+  if (props.accentTheme === 'violet') {
+    return 'bg-white/95 dark:bg-zinc-900/95 border-violet-400/70 dark:border-violet-500/55'
+  }
+  return 'bg-white/95 dark:bg-zinc-900/95 border-amber-400/75 dark:border-amber-500/55'
+})
 
-const bubblePointerClass = computed(() =>
-  props.accentTheme === 'fuchsia'
-    ? 'bg-white dark:bg-zinc-900 border-fuchsia-400/60 dark:border-fuchsia-500/50'
-    : 'bg-white dark:bg-zinc-900 border-amber-400/75 dark:border-amber-500/55',
-)
+const bubblePointerClass = computed(() => {
+  if (props.accentTheme === 'fuchsia') {
+    return 'bg-white dark:bg-zinc-900 border-fuchsia-400/60 dark:border-fuchsia-500/50'
+  }
+  if (props.accentTheme === 'violet') {
+    return 'bg-white dark:bg-zinc-900 border-violet-400/70 dark:border-violet-500/55'
+  }
+  return 'bg-white dark:bg-zinc-900 border-amber-400/75 dark:border-amber-500/55'
+})
 
-const badgeClass = computed(() =>
-  props.accentTheme === 'fuchsia'
-    ? 'bg-fuchsia-500/15 text-fuchsia-700 dark:text-fuchsia-300'
-    : 'bg-amber-500/15 text-amber-700 dark:text-amber-300',
-)
+const badgeClass = computed(() => {
+  if (props.accentTheme === 'fuchsia') {
+    return 'bg-fuchsia-500/15 text-fuchsia-700 dark:text-fuchsia-300'
+  }
+  if (props.accentTheme === 'violet') {
+    return 'bg-violet-500/15 text-violet-700 dark:text-violet-300'
+  }
+  return 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+})
 
-const subTipClass = computed(() =>
-  props.accentTheme === 'fuchsia'
-    ? 'text-fuchsia-600 dark:text-fuchsia-400'
-    : 'text-emerald-600 dark:text-emerald-400',
-)
+const subTipClass = computed(() => {
+  if (props.accentTheme === 'fuchsia') return 'text-fuchsia-600 dark:text-fuchsia-400'
+  if (props.accentTheme === 'violet') return 'text-violet-600 dark:text-violet-400'
+  return 'text-emerald-600 dark:text-emerald-400'
+})
 
-const dotActiveClass = computed(() =>
-  props.accentTheme === 'fuchsia' ? 'bg-fuchsia-500' : 'bg-emerald-500',
-)
+const dotActiveClass = computed(() => {
+  if (props.accentTheme === 'fuchsia') return 'bg-fuchsia-500'
+  if (props.accentTheme === 'violet') return 'bg-violet-500'
+  return 'bg-emerald-500'
+})
 
-const ctaGradientClass = computed(() =>
-  props.accentTheme === 'fuchsia'
-    ? 'from-violet-600 via-fuchsia-600 to-orange-500'
-    : 'from-emerald-500 to-cyan-500',
-)
+const ctaGradientClass = computed(() => {
+  if (props.accentTheme === 'fuchsia') return 'from-violet-600 via-fuchsia-600 to-orange-500'
+  if (props.accentTheme === 'violet') return 'from-violet-600 to-fuchsia-600'
+  return 'from-emerald-500 to-cyan-500'
+})
 
 const spawnParticles = (texts: string[]) => {
   const added = texts.map((text, idx) => ({

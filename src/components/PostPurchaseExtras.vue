@@ -1,7 +1,14 @@
 <template>
   <div class="space-y-5">
     <!-- 1. Reimbursement Invoice Reminder (Simple +8% Tax & Direct WeChat Contact) -->
-    <section class="rounded-3xl border-2 border-amber-500/60 theme-panel p-5 sm:p-6 space-y-4 shadow-xs">
+    <section
+      data-cat-target="invoice"
+      class="rounded-3xl border-2 theme-panel p-5 sm:p-6 space-y-4 shadow-xs transition-all duration-300"
+      :class="
+        highlightInvoice
+          ? 'border-amber-500 ring-4 ring-amber-500/20 shadow-md'
+          : 'border-amber-500/60'
+      ">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="space-y-0.5">
           <div class="inline-flex items-center gap-1.5 text-xs font-extrabold text-amber-600 dark:text-amber-400">
@@ -103,6 +110,7 @@ import { VIVA_HEROSMS_URL, VIVA_WECHAT_ID } from '../utils/vivaCatalog'
 const props = defineProps<{
   paidAmount?: string | number
   orderNo?: string
+  highlightInvoice?: boolean
 }>()
 
 const wechatId = VIVA_WECHAT_ID
