@@ -1,0 +1,16 @@
+src/components/product/PurchaseCatGuide.vue
+  h_b3aa7b09bfcb9f 1-1202
+src/views/ProductDetail.vue
+  h_b3aa7b09bfcb9f 2,35,39-41,58-76,124-131,133-137,238-246,254,259,270,275,420-427,445-449,458-467,512,573-585,693-814,1347,1364-1385
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8a32ee87972ae9a8ca8a19be134667bc78082fea",
+  "prompts": {},
+  "humans": {
+    "h_b3aa7b09bfcb9f": {
+      "author": "lutao <lutao@xunlei.com>"
+    }
+  }
+}
