@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen theme-page pt-24 pb-16 px-4 sm:px-6">
+  <div class="min-h-screen theme-page pt-24 pb-36 lg:pb-16 px-4 sm:px-6">
     <div class="max-w-3xl mx-auto space-y-5">
       <!-- Back to Home Choice -->
       <router-link
@@ -32,10 +32,13 @@
       <!-- ONE-PAGE DIRECT CHECKOUT CARD -->
       <div
         v-else
+        ref="checkoutCardRef"
         class="rounded-3xl border-2 theme-panel p-5 sm:p-8 space-y-6 shadow-lg"
         :class="isPro ? 'border-fuchsia-500/60' : 'border-emerald-500/60'">
         <!-- 1. Product Header -->
-        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b theme-border pb-5">
+        <div
+          ref="stepHeaderRef"
+          class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b theme-border pb-5">
           <div class="space-y-1.5">
             <div class="flex flex-wrap items-center gap-2">
               <span
@@ -52,9 +55,25 @@
             <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight theme-text-primary">
               {{ productTitle }}
             </h1>
-            <p v-if="productShortDesc" class="text-xs sm:text-sm theme-text-secondary whitespace-pre-line leading-relaxed">
-              {{ productShortDesc }}
-            </p>
+            <div
+              v-if="productShortDesc"
+              ref="stepDescRef"
+              class="rounded-xl px-2.5 py-1.5 -mx-2.5 transition-all duration-300 border"
+              :class="
+                activeGuideStepId === 'desc'
+                  ? 'cat-guide-spotlight border-amber-400/80 bg-amber-500/10 dark:bg-amber-500/15'
+                  : 'border-transparent'
+              ">
+              <div
+                v-if="activeGuideStepId === 'desc'"
+                class="mb-1 inline-flex items-center gap-1 rounded-full bg-amber-500/20 px-2 py-0.5 text-[11px] font-extrabold text-amber-700 dark:text-amber-300">
+                <span>🐾</span>
+                <span>小猫划重点 · 注意卡密有效期</span>
+              </div>
+              <p class="text-xs sm:text-sm theme-text-secondary whitespace-pre-line leading-relaxed">
+                {{ productShortDesc }}
+              </p>
+            </div>
           </div>
 
           <div class="sm:text-right shrink-0">
@@ -102,9 +121,20 @@
         <!-- 2. Important Product Instructions / Warranty Rules (if configured in admin) -->
         <div
           v-if="sanitizedContentHtml"
-          class="p-4 rounded-2xl border border-orange-500/30 bg-orange-500/5 space-y-1.5 text-xs">
-          <div class="font-extrabold text-orange-600 dark:text-orange-400 flex items-center justify-between">
+          ref="stepNoticeRef"
+          class="p-4 rounded-2xl border bg-orange-500/5 space-y-1.5 text-xs transition-all duration-300"
+          :class="
+            activeGuideStepId === 'notice'
+              ? 'cat-guide-spotlight border-orange-500 bg-orange-500/10'
+              : 'border-orange-500/30'
+          ">
+          <div class="font-extrabold text-orange-600 dark:text-orange-400 flex flex-wrap items-center justify-between gap-2">
             <span>📌 充值与质保须知（下单前请确认）</span>
+            <span
+              v-if="activeGuideStepId === 'notice'"
+              class="inline-flex items-center gap-1 rounded-full bg-orange-500/20 px-2 py-0.5 text-[11px] font-extrabold text-orange-700 dark:text-orange-300">
+              🐾 下单前必看这里
+            </span>
           </div>
           <div
             class="prose prose-sm max-w-none dark:prose-invert theme-text-secondary leading-relaxed text-xs"
@@ -205,7 +235,15 @@
           </label>
         </div>
 
-        <div v-else class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div
+          v-else
+          ref="stepIdentityRef"
+          class="grid grid-cols-1 sm:grid-cols-2 gap-4 rounded-2xl px-3 py-2.5 -mx-3 transition-all duration-300 border"
+          :class="
+            activeGuideStepId === 'identity'
+              ? 'cat-guide-spotlight border-emerald-500/75 bg-emerald-500/5 dark:bg-emerald-500/10'
+              : 'border-transparent'
+          ">
           <div class="space-y-1.5">
             <label for="viva-guest-email" class="text-xs font-bold theme-text-primary flex items-center justify-between">
               <span>接收邮箱 <span class="text-rose-500">*</span></span>
@@ -213,10 +251,12 @@
             </label>
             <input
               id="viva-guest-email"
+              ref="guestEmailInputRef"
               v-model="guestEmail"
               type="email"
               autocomplete="email"
               placeholder="输入常用邮箱（接收卡密备份与查单）"
+              @focus="onGuestIdentityFocus"
               class="w-full px-3.5 py-2.5 rounded-xl border theme-border theme-surface-soft text-xs sm:text-sm theme-text-primary focus:outline-none focus:border-fuchsia-500" />
           </div>
 
@@ -227,10 +267,12 @@
             </label>
             <input
               id="viva-guest-pwd"
+              ref="guestPasswordInputRef"
               v-model="guestPassword"
               type="text"
               autocomplete="off"
               placeholder="设置一个简单的查单密码（建议 6 位以上）"
+              @focus="onGuestIdentityFocus"
               class="w-full px-3.5 py-2.5 rounded-xl border theme-border theme-surface-soft text-xs sm:text-sm font-mono theme-text-primary focus:outline-none focus:border-fuchsia-500" />
           </div>
         </div>
@@ -375,7 +417,14 @@
         </div>
 
         <!-- 8. Total & Pay CTA -->
-        <div class="pt-4 border-t theme-border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div
+          ref="stepPayRef"
+          class="pt-4 border-t flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl p-3 -mx-3 transition-all duration-300"
+          :class="
+            activeGuideStepId === 'pay'
+              ? 'cat-guide-spotlight border-t-transparent bg-emerald-500/5 dark:bg-emerald-500/10 ring-2 ring-emerald-500/60'
+              : 'theme-border'
+          ">
           <div>
             <div class="text-xs theme-text-muted flex items-center gap-2">
               <span>应付总额</span>
@@ -393,8 +442,11 @@
             type="button"
             :disabled="submitting || availableStock <= 0 || Boolean(customPriceInvalidReason) || memberOnlyBlocked"
             @click="handleSubmitOrder"
-            class="px-8 py-3.5 rounded-2xl bg-gradient-to-r text-white font-extrabold text-sm shadow-lg hover:opacity-95 transition-opacity disabled:opacity-45 disabled:cursor-not-allowed"
-            :class="accentGradientClass">
+            class="px-8 py-3.5 rounded-2xl bg-gradient-to-r text-white font-extrabold text-sm shadow-lg hover:opacity-95 transition-all disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
+            :class="[
+              accentGradientClass,
+              activeGuideStepId === 'pay' ? 'scale-[1.03] ring-4 ring-emerald-400/35' : '',
+            ]">
             <span v-if="availableStock <= 0">自助库存已售罄（请加微信 {{ wechatId }}）</span>
             <span v-else-if="submitting">正在创建订单并拉起支付...</span>
             <span v-else>立即扫码支付 →</span>
@@ -402,6 +454,16 @@
         </div>
       </div>
     </div>
+
+    <!-- Animated Cat Desktop Pet Purchase Guide -->
+    <PurchaseCatGuide
+      v-if="!loading && product && availableStock > 0 && !memberOnlyBlocked"
+      v-model="catGuideIndex"
+      v-model:minimized="catGuideMinimized"
+      :steps="catGuideSteps"
+      :accent-theme="isPro ? 'fuchsia' : 'emerald'"
+      :card-element="checkoutCardRef"
+    />
 
     <!-- Coupon Draw Result Celebration Dialog -->
     <Teleport to="body">
@@ -447,6 +509,7 @@ import { buildSkuDisplayText, normalizeSkuId } from '../utils/sku'
 import { getAffiliateCode, getAffiliateVisitorKey } from '../utils/affiliate'
 import ImageCaptcha from '../components/captcha/ImageCaptcha.vue'
 import TurnstileCaptcha from '../components/captcha/TurnstileCaptcha.vue'
+import PurchaseCatGuide, { type CatGuideStep } from '../components/product/PurchaseCatGuide.vue'
 import {
   isProProduct,
   resolveAvailableStock,
@@ -506,6 +569,19 @@ const guestTurnstileRef = ref<InstanceType<typeof TurnstileCaptcha> | null>(null
 const submitting = ref(false)
 const error = ref('')
 const wechatId = VIVA_WECHAT_ID
+
+// Animated Cat Desktop Pet Guide refs & state
+const checkoutCardRef = ref<HTMLElement | null>(null)
+const stepHeaderRef = ref<HTMLElement | null>(null)
+const stepDescRef = ref<HTMLElement | null>(null)
+const stepNoticeRef = ref<HTMLElement | null>(null)
+const stepIdentityRef = ref<HTMLElement | null>(null)
+const stepPayRef = ref<HTMLElement | null>(null)
+const guestEmailInputRef = ref<HTMLInputElement | null>(null)
+const guestPasswordInputRef = ref<HTMLInputElement | null>(null)
+
+const catGuideIndex = ref(0)
+const catGuideMinimized = ref(false)
 
 const isPro = computed(() => isProProduct(product.value))
 const accentGradientClass = computed(() =>
@@ -613,6 +689,128 @@ const memberOnlyBlocked = computed(() => {
 })
 
 const guestEmailValid = computed(() => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(guestEmail.value.trim()))
+
+const guestCredentialsReady = computed(
+  () => userAuthStore.isAuthenticated || (guestEmailValid.value && guestPassword.value.trim().length > 0),
+)
+
+const hasExpiryNoticeInDesc = computed(() => /过期|有效期|一个月/.test(productShortDesc.value))
+
+const catGuideSteps = computed<CatGuideStep[]>(() => {
+  const list: CatGuideStep[] = []
+
+  // Step 1: Product description / expiry warning
+  list.push({
+    id: 'desc',
+    title: hasExpiryNoticeInDesc.value ? '先看卡密有效期提醒！' : '先看商品核心说明',
+    message: hasExpiryNoticeInDesc.value
+      ? '卡密会在一个月内过期，过期不退哦！请先确认好下单后的使用时机再继续喵~'
+      : '下单前先看一眼这里的商品说明和适用范围，确认没问题再往下走喵~',
+    actionLabel: '看明白啦 →',
+    mood: 'alert',
+    getTarget: () => stepDescRef.value || stepHeaderRef.value,
+  })
+
+  // Step 2: Orange/Yellow warranty & recharge notice
+  if (sanitizedContentHtml.value) {
+    list.push({
+      id: 'notice',
+      title: '再看黄色充值与质保须知',
+      message: '重点读一下这块须知喵！账号没过期要等变成 Free 再充，质保订阅不保封号，确认清楚最安心~',
+      actionLabel: '已阅须知 →',
+      mood: 'reading',
+      getTarget: () => stepNoticeRef.value,
+    })
+  }
+
+  // Step 3: Guest email & query password
+  if (!userAuthStore.isAuthenticated && !memberOnlyBlocked.value) {
+    const emailOk = guestEmailValid.value
+    const pwdOk = guestPassword.value.trim().length > 0
+    let identityMessage = '在这里填常用邮箱和查单密码喵~ 邮箱收卡密备份，查单密码用来随时找回卡密！'
+    let identityTip = '🎁 填好邮箱和密码还能解锁「本单随机立减券」抽奖哦'
+    let identityAction = '下一步 →'
+
+    if (emailOk && !pwdOk) {
+      identityMessage = '邮箱填好啦！再顺手设一个简单的查单密码（建议 6 位以上），方便随时找回卡密喵~'
+      identityTip = '✨ 差一步就能解锁随机立减抽奖啦'
+      identityAction = '去填密码'
+    } else if (emailOk && pwdOk) {
+      identityMessage = '太棒啦，邮箱和密码都填好啦喵！下方可以顺手抽张立减券，或者直接去扫码支付~'
+      identityTip = '🎉 准备就绪，马上就能秒发卡密！'
+      identityAction = '去扫码支付 →'
+    }
+
+    list.push({
+      id: 'identity',
+      title: '填写接收邮箱与查单密码',
+      message: identityMessage,
+      subTip: identityTip,
+      actionLabel: identityAction,
+      mood: emailOk && pwdOk ? 'cheer' : 'typing',
+      getTarget: () => stepIdentityRef.value,
+      onAction: () => {
+        if (emailOk && !pwdOk && guestPasswordInputRef.value) {
+          guestPasswordInputRef.value.focus()
+          return true
+        }
+        return false
+      },
+    })
+  }
+
+  // Step 4: Final QR Payment CTA
+  const payReady = guestCredentialsReady.value
+  list.push({
+    id: 'pay',
+    title: '最后一步：立即扫码支付',
+    message: payReady
+      ? '万事俱备喵！点击「立即扫码支付」完成付款，卡密会自动秒发到交付页，还能一键直充~'
+      : '最后点这里就能扫码下单啦！记得先补齐上面的接收邮箱和查单密码，付完款立刻自动发卡喵~',
+    subTip: payReady ? '⚡ 24 小时自动发卡 · 付完即得' : '👆 还没填邮箱密码？点按钮我带你回去填',
+    actionLabel: payReady ? '我知道啦 ✓' : '去填邮箱',
+    mood: 'cheer',
+    getTarget: () => stepPayRef.value,
+    onAction: () => {
+      if (!payReady) {
+        const identityIdx = list.findIndex((s) => s.id === 'identity')
+        if (identityIdx >= 0) {
+          catGuideIndex.value = identityIdx
+          nextTick(() => {
+            if (!guestEmailValid.value) {
+              guestEmailInputRef.value?.focus()
+            } else {
+              guestPasswordInputRef.value?.focus()
+            }
+          })
+          return true
+        }
+      }
+      return false
+    },
+  })
+
+  return list.map((item, idx) => ({
+    ...item,
+    badge: `第 ${idx + 1}/${list.length} 步`,
+  }))
+})
+
+const activeGuideStepId = computed(() => {
+  if (loading.value || !product.value || availableStock.value <= 0 || memberOnlyBlocked.value || catGuideMinimized.value) {
+    return ''
+  }
+  const idx = Math.max(0, Math.min(catGuideIndex.value, catGuideSteps.value.length - 1))
+  return catGuideSteps.value[idx]?.id || ''
+})
+
+const onGuestIdentityFocus = () => {
+  if (catGuideMinimized.value) return
+  const identityIdx = catGuideSteps.value.findIndex((s) => s.id === 'identity')
+  if (identityIdx >= 0 && catGuideIndex.value < identityIdx) {
+    catGuideIndex.value = identityIdx
+  }
+}
 
 // Captcha config
 const captchaConfig = computed(() => appStore.config?.captcha || null)
@@ -1146,6 +1344,7 @@ const loadWallet = async () => {
 watch(
   () => route.params.slug,
   () => {
+    catGuideIndex.value = 0
     loadProductDetail()
   },
 )
@@ -1162,3 +1361,25 @@ onUnmounted(() => {
   debouncedLoadChannels.cancel()
 })
 </script>
+
+<style scoped>
+.cat-guide-spotlight {
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.22), 0 10px 26px -12px rgba(245, 158, 11, 0.35);
+  animation: cat-spotlight-pulse 2.2s ease-in-out infinite;
+}
+
+@keyframes cat-spotlight-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2), 0 10px 26px -12px rgba(245, 158, 11, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 0 5px rgba(245, 158, 11, 0.34), 0 14px 32px -10px rgba(245, 158, 11, 0.45);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cat-guide-spotlight {
+    animation: none;
+  }
+}
+</style>
